@@ -1,0 +1,240 @@
+name: convene
+
+services:
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    container_name: convene-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-convene}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./keycloak/init-keycloak-db.sql:/docker-entrypoint-initdb.d/init-keycloak-db.sql:ro
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-convene}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── Seq (Logs + log-correlated traces) ────────────────────────────────────
+  seq:
+    image: datalust/seq:2024.3
+    container_name: convene-seq
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "true"
+    volumes:
+      - seq_data:/data
+    ports:
+      - "${SEQ_HOST_PORT:-5341}:80"     # Web UI -> http://localhost:5341
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c \"exec 3<>/dev/tcp/127.0.0.1/80 && printf 'GET /api HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q '200'\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── Jaeger (Distributed Trace UI) ─────────────────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    container_name: convene-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"  # Jaeger UI -> http://localhost:16686
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:14269/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── OpenTelemetry Collector (Centralized Trace Batching & Fan-out) ────────
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.120.0
+    container_name: convene-otel-collector
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      jaeger:
+        condition: service_started
+      seq:
+        condition: service_started
+    networks:
+      - convene-net
+
+  # ── Prometheus (Metrics Scraper + Alert Rules) ────────────────────────────
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: convene-prometheus
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "19090:9090"   # Prometheus UI -> http://localhost:19090
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── Grafana (Metrics Dashboards) ───────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: convene-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"   # Grafana UI -> http://localhost:3001
+    depends_on:
+      - prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── Keycloak (Identity & Access Management / OIDC) ────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: convene-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER:-postgres}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm.json:ro
+      - ./keycloak/themes/convene:/opt/keycloak/themes/convene:ro
+    ports:
+      - "8082:8080"   # Keycloak UI / Realm -> http://localhost:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q '200'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - convene-net
+
+  # ── Redis (Distributed Cache, OutputCache, SignalR & SSE Backplane) ──────
+  redis:
+    image: redis:7-alpine
+    container_name: convene-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── .NET API ───────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-convene};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ConnectionStrings__Redis: redis:6379
+      Keycloak__Authority: http://keycloak:8080/realms/convene
+      Keycloak__ValidIssuer: http://localhost:8082/realms/convene
+      Keycloak__Audience: convene-api
+      OpenTelemetry__OtlpCollectorEndpoint: http://otel-collector:4317
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__PublishableKey: ${STRIPE_PUBLISHABLE_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Brevo__ApiKey: ${BREVO_API_KEY:-}
+      Brevo__FromEmail: ${BREVO_FROM_EMAIL:-noreply@convene.dev}
+      Brevo__FromName: ${BREVO_FROM_NAME:-Convene}
+      Brevo__ReplyToEmail: ${BREVO_REPLY_TO_EMAIL:-support@convene.dev}
+      Smtp__Host: ${SMTP_HOST:-smtp.gmail.com}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__FromEmail: ${SMTP_FROM_EMAIL:-}
+      CloudinarySettings__CloudName: ${CLOUDINARY_CLOUD_NAME:-}
+      CloudinarySettings__ApiKey: ${CLOUDINARY_API_KEY:-}
+      CloudinarySettings__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      Hangfire__DashboardUser: ${HANGFIRE_DASHBOARD_USER:-admin}
+      Hangfire__DashboardPassword: ${HANGFIRE_DASHBOARD_PASSWORD:-admin}
+    ports:
+      - "8085:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+  # ── Angular 21 Web Client (Nginx SPA + Reverse Proxy) ───────────────────────
+  client:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+      - keycloak
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - convene-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  seq_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  convene-net:
+    driver: bridge

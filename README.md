@@ -1,0 +1,236 @@
+<p align="center">
+  <img src="docs/assets/convene-logo.svg" alt="Convene logo" width="112" height="112" />
+</p>
+
+<h1 align="center">Convene</h1>
+
+<p align="center">
+  <strong>Global engineering meetup, concurrency-safe ticketing, live SignalR Q&amp;A, and community operations platform built with .NET 11 Vertical Slices and Angular 21 Standalone Signals.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ahmed-Basal/Convene/actions/workflows/ci.yml"><img src="https://github.com/ahmed-Basal/Convene/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline" /></a>
+  <a href="https://dotnet.microsoft.com/"><img src="docs/assets/badges/dotnet.svg" alt=".NET 11" /></a>
+  <a href="https://angular.dev/"><img src="docs/assets/badges/angular.svg" alt="Angular 21" /></a>
+  <a href="https://tailwindcss.com/"><img src="docs/assets/badges/tailwind.svg" alt="Tailwind CSS v4" /></a>
+  <a href="https://www.postgresql.org/"><img src="docs/assets/badges/database.svg" alt="PostgreSQL 17 and Azure SQL" /></a>
+  <a href="https://redis.io/"><img src="docs/assets/badges/redis.svg" alt="Redis 7" /></a>
+  <img src="docs/assets/badges/tests.svg" alt="129+ Automated Tests Passing" />
+</p>
+
+<p align="center">
+  <a href="#what-is-convene">Overview</a> •
+  <a href="#product-capabilities">Capabilities</a> •
+  <a href="#engineering-challenges--how-they-were-solved">Engineering Challenges</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#quick-start">Quick Start</a> •
+  <a href="#observability--operations">Observability</a> •
+  <a href="#testing--quality-gates">Testing</a>
+</p>
+
+---
+
+## What is Convene?
+
+**Convene** is an enterprise-grade, self-hostable web platform that unifies **global technical event discovery, concurrency-safe free and paid ticketing, automated FIFO waitlists, real-time SignalR Q&A discussions, Server-Sent Events (SSE) notifications, developer networking, and administrative governance**.
+
+Engineered from the ground up as a **Zero-Layer Feature-First Vertical Slice `.NET 11` API** paired with a **Zoneless Angular 21 Standalone Signals SPA**, Convene runs either as a **complete 10-service Docker Compose stack** (PostgreSQL 17, Redis 7, Keycloak 26.1, Seq, Jaeger, OpenTelemetry Collector, Prometheus, Grafana) or as a **lightweight cloud deployment** (Vercel Angular SPA + Render/Azure `.NET 11` API + PostgreSQL/Azure SQL).
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API** | **.NET 11**, ASP.NET Core, **FastEndpoints**, Entity Framework Core (Dual Engine: **PostgreSQL 17** & **Azure SQL Server**), **Hangfire**, **SignalR**, **Server-Sent Events (SSE)**, **Polly v8** |
+| **Frontend SPA** | **Angular 21** (Zoneless, Standalone Components, Signals), **NgRx SignalStore** (`@ngrx/signals`), **Tailwind CSS v4**, **Angular CDK** (Overlay & A11y), **Leaflet**, `@microsoft/signalr`, `openapi-typescript`, TypeScript 5.9 |
+| **Identity & Auth** | **Keycloak 26.1** (OIDC Authorization Code + PKCE) + Built-in **Demo JWT Auth** (1-click RBAC role exploration), DB-backed `IUserRoleCache`, Zero-JWT 30s single-use real-time tickets |
+| **Payments & Email** | **Stripe Checkout & Signed Webhooks** + Built-in **Sandbox Demo Checkout** (`CONVENE-*` passes), **Brevo Transactional Email API** + SMTP fallback |
+| **Data & Caching** | **PostgreSQL 17** (`tsvector` + GIN Full-Text Search, `pg_advisory_xact_lock`, `xmin`), **Azure SQL Server** (`sp_getapplock`, `RowVersion`), **Redis 7** (Sliding-Window Lua Rate Limiting, OutputCache, SignalR Backplane, SSE Pub/Sub) |
+| **Observability & DevOps** | **OpenTelemetry**, **Serilog + Seq**, **Jaeger**, **Prometheus**, **Grafana**, **Docker Compose** (Dev & Prod overrides), **Azure Bicep IaC**, **GitHub Actions CI/CD** |
+
+---
+
+## Product Capabilities
+
+| Domain | Capabilities |
+| :--- | :--- |
+| **1. Discovery Landing** | Hero showcase, live countdown to the next featured engineering meetup, trending sessions strip, and technical track filters across Light & Dark themes. |
+| **2. Global Feed & Interactive Map** | Multi-facet search (PostgreSQL `tsvector` + GIN), category, city, price, calendar date, and scope filters, keyset cursor pagination, saved bookmarks, and interactive **Leaflet** map view. |
+| **3. Event Details & Live SignalR Q&A** | Full schedule & venue details, host & attendee roster, instant Free RSVP / FIFO waitlist enrollment, paid checkout launch, and live **SignalR** discussion threads with zero-JWT ticket handshakes. |
+| **4. Organizer Studio** | Typed reactive event creation/editing, global tech hub venue presets (**London, San Francisco, New York, Berlin, Amsterdam, Tokyo**), capacity guards, pricing (`USD`/`EUR`/`GBP`), cover photo uploads, and venue QR check-in verification. |
+| **5. Ticket Wallet & Checkout** | Dedicated `My Tickets` wallet with unique check-in codes (`CONVENE-*`), real-time order status tracking, live **Stripe Checkout** integration, and a zero-charge **Sandbox Checkout** mode for instant local/demo verification. |
+| **6. Developer Profiles** | Public developer profile pages, bio & photo gallery management, follow/unfollow social graph, and hosted/attending activity tabs. |
+| **7. Real-Time SSE Notifications** | Live **Server-Sent Events** stream with unread counter badge, CDK Overlay dropdown panel, individual & mark-all-read controls, and automatic reconnect. |
+| **8. Admin Command Center** | Executive platform KPIs, RBAC role manager (with owner protection), event cancel/delete moderation, idempotent ticket refunds, searchable audit trail, and **Transactional Outbox Dead-Letter Queue** inspection & replay. |
+
+---
+
+## Engineering Challenges & How They Were Solved
+
+| Engineering Challenge | Root Cause / Risk | Solution Implemented |
+| :--- | :--- | :--- |
+| **1. Race Conditions & Seat Overbooking** | Concurrent RSVPs, parallel Stripe/sandbox checkouts, capacity shrinks during active checkouts, admin refunds racing with `charge.refunded` webhooks, and double QR check-ins. | Unified transaction-scoped `activity:{id}` advisory lock (`pg_advisory_xact_lock` on Postgres / `sp_getapplock` with return-code validation on SQL Server) + `xmin`/`RowVersion` optimistic concurrency + 30-min pending seat holds + in-lock `Idempotency-Key` replay. |
+| **2. Dual-Write Reliability (Transactional Outbox)** | Writing domain state to the DB and dispatching emails/notifications outside the transaction risks lost side effects on crashes or transient outages. | Transactional Outbox (`OutboxMessages`) staged in the same EF Core transaction, claimed via `FOR UPDATE SKIP LOCKED` / `UPDLOCK, READPAST`, exponential backoff retries, Dead-Letter Queue, and Admin replay endpoints. |
+| **3. Dual-Engine Database Portability** | Running PostgreSQL 17 in Docker/CI and Azure SQL Server in cloud environments breaks on `xmin`, `nvarchar(max)` indexes, multiple cascade paths, and Hangfire schema init. | Runtime provider detection (`DatabaseExtensions.IsSqlServerConnection`), conditional `RowVersion` swap, automatic 450-char cap on indexed strings, `DeleteBehavior.NoAction` on `AppUser` FKs, and `OBJECT_ID` table bootstrap alongside Hangfire. |
+| **4. Zero-JWT Real-Time (SignalR + SSE)** | Browser `EventSource` and WebSocket handshakes cannot attach custom `Authorization` headers, tempting JWT leakage in query strings and access logs. | 30-second single-use opaque tickets redeemed via Redis `StringGetDeleteAsync` / `IDistributedCache`, backed by Redis Pub/Sub & SignalR backplane with automatic ASP.NET Data Protection (`dp_*`) / in-memory fallback when Redis is omitted. |
+| **5. Payment Integrity & Late Webhooks** | Duplicate Stripe webhooks, abandoned checkout tabs holding seats forever, and late payments arriving after expiry sweeps. | `ProcessedWebhookEvents` atomic PK dedup, deterministic Stripe `IdempotencyKey`s (`checkout:{orderId}`, `refund:{paymentIntentId}`), Hangfire `ExpireStalePendingOrdersJob` (35m cutoff), and automatic refund on late paid webhooks. |
+| **6. Query Performance & Full-Text Search** | Outer `.Include(Attendees/Waitlist)`, `ToLower()`, leading-wildcard `ILike`, and deep `OFFSET` scans degrade linearly under load. | Projection-first queries (targeted hydration only for paged IDs), PostgreSQL `tsvector` + GIN full-text search, opaque Base64Url keyset cursors (`NextCursor`), composite indexes, and `SlowQueryDbCommandInterceptor`. |
+| **7. External Resilience & Distributed Rate Limiting** | Unprotected HTTP calls to third-party providers cascade failures, while in-memory rate limiters drift across horizontally scaled API instances. | Polly v8 `AddStandardResilienceHandler` (circuit breakers + jittered retries + timeouts) and atomic Redis Lua sliding-window rate limiting (`auth`, `checkout`, `upload`, `global`) emitting `X-RateLimit-*` headers with in-memory fallback. |
+| **8. Architecture Drift Prevention** | Vertical Slice codebases erode over time when shared helpers import feature types or endpoints leak EF Core entities. | Automated xUnit `ArchitectureFitnessTests` enforcing slice namespaces, DTO boundaries, and `Shared` isolation on every CI run. |
+
+<details>
+<summary><strong>▸ Deep Dive: Concurrency Locking, Outbox & Payment Safety</strong></summary>
+
+- **Canonical Aggregate-Root Lock ([DatabaseExtensions.cs](backend/src/Convene.API/Shared/Extensions/DatabaseExtensions.cs)):** Every seat-mutating endpoint (`UpdateAttendance`, `CreateCheckout`, `EditActivity`, `SandboxCompleteOrder`, `RefundOrder`, `ProcessStripeWebhook`) acquires `activity:{activityId}` inside the EF Core execution strategy transaction, eliminating cross-endpoint lock-ordering deadlocks.
+- **Transactional Outbox ([Features/Outbox/](backend/src/Convene.API/Features/Outbox/)):** Side effects are committed atomically alongside domain mutations and processed asynchronously with `SKIP LOCKED` / `UPDLOCK, READPAST`, exponential backoff (`2^n * 10s`), Dead-Letter transition after 5 failures, and Admin replay (`GET /api/admin/outbox`, `POST /api/admin/outbox/{id}/replay`).
+- **Late Payment Safety Net ([ProcessStripeWebhook.cs](backend/src/Convene.API/Features/Payments/Commands/ProcessStripeWebhook.cs)):** If a payment webhook arrives after `ExpireStalePendingOrdersJob` marks an abandoned order `Failed`, the API automatically triggers an idempotent Stripe refund outside the DB transaction so no attendee is ever charged without receiving a ticket.
+
+</details>
+
+---
+
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete technical blueprint, concurrency guarantees, and OpenAPI contract sync workflow.
+
+```text
+Convene/
+├── backend/
+│   ├── Convene.slnx                     # .NET 11 solution (API + Core.Tests + Integration.Tests)
+│   ├── Dockerfile                       # Multi-stage .NET 11 container with healthcheck
+│   ├── src/Convene.API/
+│   │   ├── Program.cs                   # Composition root + --migrate-only & --export-openapi CLI modes
+│   │   ├── AppDbContext.cs              # Dual-engine EF Core context (PostgreSQL 17 / SQL Server)
+│   │   ├── DbSeeder.cs                  # Global meetup & RBAC demo seeder
+│   │   ├── openapi.v1.json              # Exported OpenAPI 3.x contract
+│   │   ├── Shared/                      # IFeatureInstaller, ConveneMetrics, Rate Limiting, Resilience, Extensions
+│   │   └── Features/                    # 9 Vertical Slices: Activities, Admin, Audit, Comments, Identity,
+│   │                                    # Notifications, Outbox, Payments, Profiles
+│   └── tests/
+│       ├── Core.Tests/                  # 127 Unit, Concurrency, Outbox, Query, Resilience & ArchitectureFitness tests
+│       └── Integration.Tests/           # PostgreSQL 17 Testcontainers & WebApplicationFactory endpoint tests
+├── frontend/                            # Angular 21 Zoneless Standalone Signals SPA
+│   ├── Dockerfile                       # Multi-stage Node 22 build -> Nginx 1.27 SPA + API/WS/Keycloak proxy
+│   ├── nginx.conf                       # Reverse proxy for /api, /comments (SignalR WS), /realms
+│   ├── vercel.json                      # Production SPA rewrites & immutable caching
+│   └── src/app/
+│       ├── core/                        # AuthStore (PKCE + Demo JWT), interceptors, guards, SignalR/SSE stores, OpenAPI types
+│       ├── layout/                      # AppShell, Navbar (CDK Overlays), Footer
+│       ├── shared/                      # ActivityCard, LeafletMap, MiniCalendar, Icon, ToastContainer
+│       └── features/                    # 8 lazy feature slices: home, activities, activity-details,
+│                                        # activity-form, tickets, profiles, admin, auth
+├── keycloak/                            # Keycloak 26.1 dev/prod realm exports + custom Convene theme
+├── observability/                       # OpenTelemetry Collector, Prometheus, Alert Rules, Grafana dashboards
+├── infra/                               # Azure Bicep IaC (App Services, Azure SQL, Key Vault, Blob, App Insights)
+├── load-tests/                          # k6 load benchmarks & 50k-row SQL EXPLAIN ANALYZE suite
+├── docker-compose.yml                   # 10-service local full-stack environment
+└── docker-compose.prod.yml              # Production hardening override (migrate job, strict TLS, limits)
+```
+
+---
+
+## Quick Start
+
+### Option 1 — Full 10-Service Docker Stack (Recommended)
+
+Runs Angular 21 (Nginx), `.NET 11` API, PostgreSQL 17, Redis 7, Keycloak 26.1, Seq, Jaeger, OpenTelemetry Collector, Prometheus, and Grafana with one command:
+
+```bash
+cp .env.example .env
+# Edit .env and set local dev passwords (POSTGRES_PASSWORD, KEYCLOAK_ADMIN_PASSWORD, etc.)
+docker compose up --build
+```
+
+| Service | URL |
+| :--- | :--- |
+| **Convene Web App (Angular 21)** | http://localhost:3000 |
+| **Backend API + OpenAPI / Scalar** | http://localhost:8085/scalar/v1 |
+| **Hangfire Background Jobs** | http://localhost:8085/hangfire |
+| **Keycloak 26.1 Identity Console** | http://localhost:8082 |
+| **Seq Structured Logs** | http://localhost:5341 |
+| **Jaeger Distributed Tracing** | http://localhost:16686 |
+| **Prometheus Metrics** | http://localhost:9090 |
+| **Grafana Dashboards** | http://localhost:3001 |
+
+### Option 2 — Local Development (`.NET 11` + `Angular 21` HMR)
+
+**Prerequisites:** [.NET 11 SDK](https://dotnet.microsoft.com/), [Node.js 22+](https://nodejs.org/), and Docker (for PostgreSQL, Redis, and Keycloak).
+
+1. **Start backing infrastructure:**
+   ```bash
+   docker compose up -d postgres redis keycloak
+   ```
+2. **Run the `.NET 11` Backend API:**
+   ```bash
+   dotnet run --project backend/src/Convene.API/Convene.API.csproj
+   ```
+3. **Run the `Angular 21` Dev Server:**
+   ```bash
+   cd frontend
+   npm install
+   npm start
+   ```
+   Open **http://localhost:4200** (`proxy.conf.json` proxies `/api`, `/comments`, and `/realms` automatically).
+
+### Seeded Development Accounts (1-Click Quick Role Login)
+
+| Role | Username | Email | Password | Capabilities |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin@test.com` | `Pa$$w0rd` | Full Admin Command Center, KPIs, RBAC, Refunds, Event Moderation, Outbox DLQ Replay |
+| **Organizer** | `sara` | `sara@test.com` | `Pa$$w0rd` | Organizer Studio, Create/Edit Meetups, Cover Uploads, QR Check-In |
+| **Host** | `omar` | `omar@test.com` | `Pa$$w0rd` | Host Event Management, Live SignalR Q&A, Attendee Roster |
+| **Attendee** | `bob` | `bob@test.com` | `Pa$$w0rd` | Discover Feed, Global Map, RSVP/FIFO Waitlist, Sandbox Checkout & Ticket Wallet |
+
+---
+
+## Observability & Operations
+
+Convene ships with full **OpenTelemetry** instrumentation (`ConveneMetrics`), structured logging to **Seq**, distributed traces to **Jaeger**, Prometheus scrape metrics (`/metrics`), Grafana dashboards, and **Hangfire** recurring job management.
+
+<details>
+<summary><strong>▸ Preview Observability Dashboards (Hangfire, Jaeger, Seq)</strong></summary>
+
+<p align="center">
+  <img src="docs/assets/screenshots/hangfire.png" alt="Hangfire background jobs dashboard" width="820" />
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/jaeger.png" alt="Jaeger OpenTelemetry distributed trace waterfall" width="820" />
+</p>
+<p align="center">
+  <img src="docs/assets/screenshots/seq.png" alt="Seq structured logs with trace correlation" width="820" />
+</p>
+
+</details>
+
+---
+
+## Testing & Quality Gates
+
+Every push and pull request runs automated verification via [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+```bash
+# 1. Backend build & unit / architecture / concurrency / outbox tests (127/127 passing)
+dotnet test backend/tests/Core.Tests/Core.Tests.csproj
+
+# 2. Backend PostgreSQL 17 Testcontainers & endpoint integration tests (requires Docker)
+dotnet test backend/tests/Integration.Tests/Integration.Tests.csproj
+
+# 3. Frontend Angular 21 Vitest unit tests & production bundle build
+cd frontend
+npm test -- --watch=false
+npm run build
+```
+
+- **Backend `Core.Tests`:** 127 passing tests covering domain invariants, advisory locking, idempotent checkout/refunds, transactional outbox retries, cursor pagination, Polly v8 resilience, Redis Lua rate limiting, Azure cloud integration, and `ArchitectureFitnessTests`.
+- **Backend `Integration.Tests`:** Real PostgreSQL 17 Testcontainers migration verification, GIN full-text search, and vertical-slice endpoint tests.
+- **Frontend (`Vitest` + `Angular 21`):** Component/service unit tests and strict TypeScript production bundle compilation (`dist/convene-web/browser`).
+- **Docker Verification:** Validates `docker-compose.yml` & `docker-compose.prod.yml` and builds both `convene-api` and `convene-ui` container images in CI.
+
+---
+
+## Cloud Deployment
+
+- **Angular SPA (Vercel):** Configured via [`frontend/vercel.json`](frontend/vercel.json) and `npm run build:vercel` (`CONVENE_API_URL`, `CONVENE_AUTH_MODE=demo`).
+- **Backend API (Render / Azure):** Includes [`render.yaml`](render.yaml) and **Azure Bicep IaC** ([`infra/main.bicep`](infra/main.bicep)) with Managed Identity, Key Vault, Azure Blob Storage, and Application Insights support.
+- See [docs/FREE_CV_DEPLOYMENT.md](docs/FREE_CV_DEPLOYMENT.md) and [docs/BREVO_EMAIL_DELIVERABILITY.md](docs/BREVO_EMAIL_DELIVERABILITY.md) for deployment and email deliverability guides.

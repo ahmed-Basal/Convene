@@ -1,0 +1,14 @@
+**/.git
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/node_modules
+**/.next
+**/TestResults
+**/.env
+**/.env.*
+!**/.env.example
+**/dist
+observability/
+*.md

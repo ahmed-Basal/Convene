@@ -1,0 +1,5 @@
+{
+    "dotrush.roslyn.projectOrSolutionFiles": [
+        "${workspaceFolder}\\backend\\Convene.slnx"
+    ]
+}

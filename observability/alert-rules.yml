@@ -1,0 +1,44 @@
+groups:
+  - name: convene-api-alerts
+    rules:
+      - alert: ApiUnavailable
+        expr: up{job="convene-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Convene API is down"
+          description: "Prometheus cannot scrape /metrics from convene-api for more than 1 minute."
+
+      - alert: HighHttp5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx error rate (> 5%)"
+          description: "More than 5% of HTTP requests returned 5xx over the last 5 minutes."
+
+      - alert: HighApiP95Latency
+        expr: |
+          histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket[5m])) by (le)) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API p95 latency (> 1.5s)"
+          description: "95th percentile HTTP request duration exceeded 1.5 seconds for 5 minutes."
+
+      - alert: RepeatedPaymentFailures
+        expr: increase(convene_payments_total{outcome="failed"}[15m]) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Repeated payment failures detected"
+          description: "5 or more payment failures occurred in the last 15 minutes."

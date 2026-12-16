@@ -1,0 +1,95 @@
+# Render.com Blueprint for Convene (.NET 11 API + Hangfire Background Jobs)
+# 100% Free Tier (no credit card): https://dashboard.render.com/blueprint/new
+#
+# Zero-rebuild guarantee:
+#   `autoDeploy: false` prevents Render from automatically rebuilding/restarting
+#   your live CV demo on every git push (saves 100% of free build minutes and
+#   keeps the API stable while recruiters browse). Trigger deploys manually only
+#   when you intentionally release an update.
+services:
+  - type: web
+    name: convene-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeploy: false
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health/live
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_HTTP_PORTS
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # ── .NET Memory Hardening for 512 MB Free Container (prevents OOM restarts) ──
+      - key: DOTNET_gcServer
+        value: "0"
+      - key: DOTNET_GCHeapHardLimit
+        value: "0x16000000"
+      - key: DOTNET_TieredPGO
+        value: "0"
+      # ── Hangfire Free-Tier Sizing (1 worker keeps RAM & Supabase pool low) ──
+      - key: Hangfire__Enabled
+        value: "true"
+      - key: Hangfire__WorkerCount
+        value: "1"
+      - key: Hangfire__DashboardUser
+        value: admin
+      - key: Hangfire__DashboardPassword
+        generateValue: true
+      # ── Idempotent Startup Migrations & Seeding (safe across restarts) ──
+      - key: ApplyMigrationsOnStartup
+        value: "true"
+      - key: Seeding__Enabled
+        value: "true"
+      - key: DisableHttpsRedirection
+        value: "true"
+      - key: ForwardedHeaders__TrustAllProxies
+        value: "true"
+      # ── Built-in Portfolio Demo Auth (1-Click Role Login without self-hosted Keycloak) ──
+      - key: DemoAuth__Enabled
+        value: "true"
+      - key: DemoAuth__SigningKey
+        generateValue: true
+      - key: DemoAuth__Issuer
+        value: convene-demo
+      - key: DemoAuth__Audience
+        value: convene-api
+      - key: DemoAuth__AccessTokenLifetimeMinutes
+        value: "480"
+      # ── Optional External OIDC (Keycloak / OIDC Provider) ──
+      - key: Keycloak__Authority
+        sync: false
+      - key: Keycloak__ValidIssuer
+        sync: false
+      - key: Keycloak__Audience
+        value: ""
+      - key: Keycloak__RequireHttpsMetadata
+        value: "true"
+      # ── CORS & Frontend URL (set these to your exact https://<app>.vercel.app URL) ──
+      - key: Cors__AllowedOrigins__0
+        sync: false
+      - key: ClientAppUrl
+        sync: false
+      # ── Database (paste Supabase PostgreSQL Session Pooler URI, port 5432) ──
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      # ── Optional Integrations (leave empty if unused in demo) ──
+      - key: Stripe__SecretKey
+        sync: false
+      - key: Stripe__WebhookSecret
+        sync: false
+      - key: Brevo__ApiKey
+        sync: false
+      - key: Brevo__FromEmail
+        value: noreply@convene.dev
+      - key: Brevo__ReplyToEmail
+        value: support@convene.dev
+      - key: CloudinarySettings__CloudName
+        sync: false
+      - key: CloudinarySettings__ApiKey
+        sync: false
+      - key: CloudinarySettings__ApiSecret
+        sync: false

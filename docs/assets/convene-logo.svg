@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Convene logo">
+  <defs>
+    <linearGradient id="conveneBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="55%" stop-color="#4338CA" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <linearGradient id="conveneStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5B4FC" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <radialGradient id="signalGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#conveneBg)" stroke="url(#conveneStroke)" stroke-width="3" />
+
+  <!-- Subtle architectural grid rings -->
+  <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 6" />
+
+  <!-- Open architectural "C" mark -->
+  <path
+    d="M 83 45 A 27 27 0 1 0 83 83"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="11"
+    stroke-linecap="round"
+  />
+
+  <!-- Converging live signal beacon -->
+  <circle cx="84" cy="64" r="16" fill="url(#signalGlow)" />
+  <circle cx="84" cy="64" r="8.5" fill="#38BDF8" />
+  <circle cx="84" cy="64" r="3.8" fill="#FFFFFF" />
+</svg>
