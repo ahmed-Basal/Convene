@@ -168,7 +168,41 @@ Sign in with one click on **`/login`** (password for all seeded accounts: `Pa$$w
 
 ## Architecture
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete technical blueprint, concurrency guarantees, and OpenAPI contract sync workflow.
+Convene uses a **Zero-Layer Feature-First Vertical Slice Architecture (VSA)** on `.NET 11` paired with a **Zoneless Angular 21 Standalone Signals SPA** — eliminating horizontal layer boilerplate (`Repositories/`, `Services/`, `Entities/`) in favor of cohesive, independently testable feature slices enforced by automated `ArchitectureFitnessTests`.
+
+```mermaid
+flowchart LR
+  Browser["Angular 21 SPA\n(Zoneless Signals + NgRx SignalStore + Leaflet)"]
+  Nginx["Nginx Reverse Proxy\n(/api, /comments WS, /realms)"]
+  API[".NET 11 Vertical Slice API\n(FastEndpoints + EF Core + Hangfire + SignalR + SSE)"]
+  PG[("PostgreSQL 17 / Azure SQL\n(Advisory Locks + GIN FTS + Outbox)")]
+  Redis[("Redis 7\n(Lua Rate Limit + OutputCache + Backplane)")]
+  KC["Keycloak 26.1\n(OIDC PKCE + Demo JWT)"]
+  Ext["Stripe & Brevo\n(Polly v8 Resilience)"]
+  OTel["OTel Collector\n(gRPC / OTLP)"]
+  Jaeger["Jaeger\n(Distributed Traces)"]
+  Seq["Seq\n(Structured Logs)"]
+  Prom["Prometheus\n(/metrics + 4 Alert Rules)"]
+  Graf["Grafana\n(4 Auto-Provisioned Dashboards)"]
+
+  Browser --> Nginx --> API
+  API --> PG
+  API --> Redis
+  API --> KC
+  API --> Ext
+  API -->|OTLP Traces| OTel
+  API -->|Serilog + TraceId| Seq
+  OTel --> Jaeger
+  OTel --> Seq
+  Prom -->|Scrape /metrics| API
+  Graf --> Prom
+```
+
+### Core Architectural Pillars
+
+- **Backend — Zero-Layer Feature-First VSA (`.NET 11`):** Every feature under `Features/<Area>/` owns its Rich Domain Entity, EF Core `IEntityTypeConfiguration<T>`, lightweight CQRS `Commands/` & `Queries/` (FastEndpoints), Hangfire jobs (`IRecurringJobRegistrar`), and DI installer (`IFeatureInstaller`). `ArchitectureFitnessTests` enforce slice isolation and prevent EF entities from leaking through API responses.
+- **Frontend — Zoneless Angular 21 Signals SPA:** Feature-first lazy routes, `httpResource` + NgRx SignalStore state, Angular CDK accessibility/overlays, dual-lighting Cobalt/Porcelain themes, and strict TypeScript types generated directly from `openapi.v1.json` via `openapi-typescript`.
+- **Full Blueprint:** See [ARCHITECTURE.md](ARCHITECTURE.md) for concurrency guarantees, dual-engine SQL Server/PostgreSQL translation rules, and OpenAPI sync workflows.
 
 ```text
 Convene/
@@ -262,7 +296,16 @@ docker compose up --build
 
 ## Observability & Operations
 
-Convene ships with full **OpenTelemetry** instrumentation (`ConveneMetrics`), structured logging to **Seq**, distributed traces to **Jaeger**, Prometheus scrape metrics (`/metrics`), Grafana dashboards, and **Hangfire** recurring job management.
+Convene implements the full **3 Pillars of Observability (Logs, Distributed Traces, Metrics & Alerts)** plus Liveness/Readiness probes — pre-wired in [`ObservabilityExtensions.cs`](backend/src/Convene.API/Shared/Extensions/ObservabilityExtensions.cs), [`ConveneMetrics.cs`](backend/src/Convene.API/Shared/ConveneMetrics.cs), and [`observability/`](observability/):
+
+| Pillar | Implementation | Artifacts & Endpoints |
+| :--- | :--- | :--- |
+| **Structured Logs + Trace Correlation** | **Serilog** with custom `SerilogActivityEnricher` injecting `TraceId`, `SpanId`, `ServiceName`, `Environment`, `MachineName`, `ProcessId`, and `ThreadId` into every log event. | Console + **Seq** (`http://localhost:5341`) |
+| **Distributed Tracing** | **OpenTelemetry** auto-instrumenting ASP.NET Core, `HttpClient` (Stripe/Brevo), and EF Core queries → batched via **OTel Collector** (`memory_limiter` + `batch`) to **Jaeger**, **Seq**, and optional **Azure Monitor / Application Insights**. | [`otel-collector-config.yaml`](observability/otel-collector-config.yaml) · Jaeger (`http://localhost:16686`) |
+| **10 Custom Metrics (`Meter("Convene")`)** | **Business:** `convene.ticket_orders.created`, `convene.activities.created`, `convene.activities.cancelled`, `convene.payments`, `convene.notifications.delivered`. **Reliability:** `convene.outbox.messages`, `convene.db.slow_queries` (`> 200ms` interceptor), `convene.resilience.circuit_breaker`, `convene.ratelimit.rejections`, `convene.dependency.calls`. | [`ConveneMetrics.cs`](backend/src/Convene.API/Shared/ConveneMetrics.cs) · `/metrics` |
+| **Prometheus Alert Rules (4)** | `ApiUnavailable` (down `> 1m`), `HighHttp5xxErrorRate` (`> 5%` for `5m`), `HighApiP95Latency` (`p95 > 1.5s`), and `RepeatedPaymentFailures` (`>= 5` failed payments in `15m`). | [`alert-rules.yml`](observability/alert-rules.yml) · [`prometheus.yml`](observability/prometheus.yml) |
+| **Grafana Dashboards (4 Auto-Provisioned)** | Ready out-of-the-box on `http://localhost:3001`: **API Overview**, **Business Operations**, **Dependencies & Background Jobs**, and **.NET Runtime**. | [`observability/grafana/dashboards/`](observability/grafana/dashboards/) |
+| **Health Probes & Background Ops** | `/health/live` (process liveness) & `/health/ready` (5s timeout `SELECT 1;` against PostgreSQL or Azure SQL) + **Hangfire** dashboard (`/hangfire`, queues: `critical` → `default` → `maintenance`). | [`ObservabilityExtensions.cs`](backend/src/Convene.API/Shared/Extensions/ObservabilityExtensions.cs) |
 
 <details>
 <summary><strong>▸ Preview Observability Dashboards (Hangfire, Jaeger, Seq)</strong></summary>
@@ -303,6 +346,7 @@ npm run build
 - **Backend `Integration.Tests`:** Real PostgreSQL 17 Testcontainers migration verification, GIN full-text search, and vertical-slice endpoint tests.
 - **Frontend (`Vitest` + `Playwright E2E` + `Angular 21`):** Unit tests, full 7-flow Playwright E2E suite (`frontend/e2e/convene.spec.ts` verifying Guest, Attendee, Organizer, Admin RBAC, live SignalR Q&A, Ticket Wallet, and zero API errors), and strict TypeScript production bundle compilation (`dist/convene-web/browser`).
 - **Docker Verification:** Validates `docker-compose.yml` & `docker-compose.prod.yml` and builds both `convene-api` and `convene-ui` container images in CI.
+- **Well-Architected Deterministic Checks (`wa` CLI + [`AGENTS.md`](AGENTS.md)):** 6 passing automated checks under [`docs/well-architected/`](docs/well-architected/) covering `injection-scan --strict` (`161 files, 0 fail, 0 warn`), `di-lint` (`0` illicit service-locator calls), `role-matrix` (`16/16` RBAC cases), `lock-order` (`6` paths, deadlock-free), `cron-lint` (`2` Hangfire jobs), and `payload-budget --strict` (`131 KB` transferred).
 
 ---
 
