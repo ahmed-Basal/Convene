@@ -5,12 +5,13 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
 import { NotificationsStore } from '../../core/realtime/notifications.store';
 import { ThemeService } from '../../core/services/theme.service';
+import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'dm-navbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, OverlayModule, DatePipe, IconComponent],
+  imports: [RouterLink, RouterLinkActive, OverlayModule, DatePipe, IconComponent, AvatarComponent],
   template: `
     <header
       class="sticky top-0 z-40 border-b backdrop-blur-xl transition-colors"
@@ -18,32 +19,35 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     >
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <!-- Brand + Primary Navigation -->
-        <div class="flex items-center gap-7">
+        <div class="flex h-full items-center gap-8">
           <a routerLink="/" class="group flex items-center gap-2.5 focus-visible:outline-none">
             <span
-              class="flex h-9 w-9 items-center justify-center rounded-xl transition-transform group-hover:scale-105"
-              style="background: var(--dm-primary); color: var(--dm-primary-ink)"
+              class="flex h-8 w-8 items-center justify-center rounded-lg border transition-transform group-hover:scale-105"
+              style="background: #141412; border-color: var(--dm-border-strong)"
             >
-              <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true">
                 <path
-                  d="M16.5 7.5A6.5 6.5 0 1 0 16.5 16.5"
-                  stroke="currentColor"
-                  stroke-width="2.6"
+                  d="M16.2 7.5A6.3 6.3 0 1 0 16.2 16.5"
+                  stroke="#F4F1EA"
+                  stroke-width="2.5"
                   stroke-linecap="round"
                 />
-                <circle cx="16.5" cy="12" r="2.2" fill="#38BDF8" />
+                <circle cx="16.8" cy="12" r="2.3" fill="#E8542A" />
               </svg>
             </span>
-            <span class="font-display text-lg font-extrabold tracking-tight" style="color: var(--dm-text)">
+            <span
+              class="font-display text-base font-bold tracking-tight"
+              style="color: var(--dm-text); letter-spacing: -0.02em"
+            >
               Convene
             </span>
           </a>
 
-          <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          <nav class="hidden h-full items-center gap-1 md:flex" aria-label="Main navigation">
             <a
               routerLink="/activities"
               routerLinkActive="dm-nav-active"
-              class="rounded-xl px-3.5 py-2 text-sm font-semibold transition"
+              class="flex h-full items-center px-3 text-[13px] font-medium transition-colors hover:opacity-100"
               style="color: var(--dm-text-secondary)"
             >
               Discover
@@ -53,7 +57,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/tickets"
                 routerLinkActive="dm-nav-active"
-                class="rounded-xl px-3.5 py-2 text-sm font-semibold transition"
+                class="flex h-full items-center px-3 text-[13px] font-medium transition-colors"
                 style="color: var(--dm-text-secondary)"
               >
                 My Tickets
@@ -64,7 +68,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/create-activity"
                 routerLinkActive="dm-nav-active"
-                class="rounded-xl px-3.5 py-2 text-sm font-semibold transition"
+                class="flex h-full items-center px-3 text-[13px] font-medium transition-colors"
                 style="color: var(--dm-text-secondary)"
               >
                 Host Event
@@ -75,10 +79,10 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/admin"
                 routerLinkActive="dm-nav-active"
-                class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition"
+                class="inline-flex h-full items-center gap-1.5 px-3 text-[13px] font-medium transition-colors"
                 style="color: var(--dm-text-secondary)"
               >
-                <dm-icon name="shield" [size]="15" />
+                <dm-icon name="shield" [size]="14" />
                 <span>Admin</span>
               </a>
             }
@@ -86,16 +90,16 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
         </div>
 
         <!-- Right Controls -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-2">
           <!-- Light / Dark Signal Theme Toggle -->
           <button
             type="button"
             (click)="theme.toggle()"
             [attr.aria-label]="theme.mode() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-            class="flex h-9 w-9 items-center justify-center rounded-xl border transition hover:scale-105"
-            style="background: var(--dm-surface-2); border-color: var(--dm-border); color: var(--dm-text)"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border transition hover:opacity-80"
+            style="background: transparent; border-color: var(--dm-border); color: var(--dm-text-secondary)"
           >
-            <dm-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" [size]="17" />
+            <dm-icon [name]="theme.mode() === 'dark' ? 'sun' : 'moon'" [size]="16" />
           </button>
 
           @if (auth.isAuthenticated()) {
@@ -106,14 +110,14 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               #notifTrigger="cdkOverlayOrigin"
               (click)="toggleNotifPanel()"
               aria-label="Open notifications"
-              class="relative flex h-9 w-9 items-center justify-center rounded-xl border transition"
-              style="background: var(--dm-surface-2); border-color: var(--dm-border); color: var(--dm-text)"
+              class="relative flex h-9 w-9 items-center justify-center rounded-lg border transition hover:opacity-80"
+              style="background: transparent; border-color: var(--dm-border); color: var(--dm-text-secondary)"
             >
-              <dm-icon name="bell" [size]="17" />
+              <dm-icon name="bell" [size]="16" />
               @if (notifications.unreadCount() > 0) {
                 <span
-                  class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold text-white tabular-nums"
-                  style="background: var(--dm-accent)"
+                  class="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold text-white tabular-nums"
+                  style="background: var(--dm-primary)"
                 >
                   {{ notifications.unreadCount() > 99 ? '99+' : notifications.unreadCount() }}
                 </span>
@@ -130,7 +134,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               (detach)="notifOpen.set(false)"
             >
               <div
-                class="mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border shadow-2xl"
+                class="mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border"
                 style="background: var(--dm-surface); border-color: var(--dm-border-strong); box-shadow: var(--dm-shadow-float)"
               >
                 <div
@@ -138,17 +142,17 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                   style="border-color: var(--dm-border)"
                 >
                   <div class="flex items-center gap-2">
-                    <h3 class="font-display text-sm font-bold" style="color: var(--dm-text)">
+                    <h3 class="font-display text-sm font-semibold" style="color: var(--dm-text)">
                       Notifications
                     </h3>
                     <span
-                      class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold"
-                      [style.background]="notifications.connected() ? 'var(--dm-primary-soft)' : 'var(--dm-surface-2)'"
-                      [style.color]="notifications.connected() ? 'var(--dm-primary)' : 'var(--dm-text-muted)'"
+                      class="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium"
+                      [style.background]="notifications.connected() ? 'var(--dm-indigo-soft)' : 'var(--dm-surface-2)'"
+                      [style.color]="notifications.connected() ? 'var(--dm-indigo)' : 'var(--dm-text-muted)'"
                     >
                       <span
                         class="h-1.5 w-1.5 rounded-full"
-                        [style.background]="notifications.connected() ? 'var(--dm-primary)' : 'var(--dm-text-muted)'"
+                        [style.background]="notifications.connected() ? 'var(--dm-indigo)' : 'var(--dm-text-muted)'"
                       ></span>
                       {{ notifications.connected() ? 'SSE LIVE' : 'SYNCED' }}
                     </span>
@@ -158,7 +162,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                     <button
                       type="button"
                       (click)="notifications.markAllRead()"
-                      class="text-xs font-semibold transition hover:underline"
+                      class="text-xs font-medium transition hover:underline"
                       style="color: var(--dm-primary)"
                     >
                       Mark all read
@@ -174,11 +178,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                       class="flex w-full items-start gap-3 px-4 py-3 text-left transition"
                       [style.background]="item.isRead ? 'transparent' : 'var(--dm-primary-soft)'"
                     >
-                      <img
-                        [src]="item.actorImage || '/images/user.png'"
-                        alt=""
-                        class="mt-0.5 h-8 w-8 shrink-0 rounded-full object-cover"
-                      />
+                      <dm-avatar [src]="item.actorImage" [name]="item.message" [size]="30" />
                       <div class="min-w-0 flex-1">
                         <p class="text-xs leading-relaxed" style="color: var(--dm-text)">
                           {{ item.message }}
@@ -189,7 +189,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                       </div>
                       @if (!item.isRead) {
                         <span
-                          class="mt-2 h-2 w-2 shrink-0 rounded-full"
+                          class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
                           style="background: var(--dm-primary)"
                         ></span>
                       }
@@ -214,19 +214,20 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               cdkOverlayOrigin
               #userTrigger="cdkOverlayOrigin"
               (click)="toggleUserMenu()"
-              class="flex items-center gap-2 rounded-xl border py-1 pr-3 pl-1.5 transition"
-              style="background: var(--dm-surface-2); border-color: var(--dm-border)"
+              class="flex items-center gap-2.5 rounded-lg border py-1 pr-3 pl-1.5 transition hover:opacity-90"
+              style="background: var(--dm-surface); border-color: var(--dm-border)"
             >
-              <img
-                [src]="auth.user()?.image || '/images/user.png'"
-                [alt]="auth.user()?.displayName"
-                class="h-7 w-7 rounded-lg object-cover"
+              <dm-avatar
+                [src]="auth.user()?.image"
+                [name]="auth.user()?.displayName"
+                [size]="28"
+                rounded="lg"
               />
               <div class="hidden text-left sm:block">
-                <p class="max-w-[110px] truncate text-xs font-bold leading-tight" style="color: var(--dm-text)">
+                <p class="max-w-[110px] truncate text-xs font-semibold leading-tight" style="color: var(--dm-text)">
                   {{ auth.user()?.displayName }}
                 </p>
-                <p class="font-mono text-[10px] uppercase leading-tight" style="color: var(--dm-primary)">
+                <p class="font-mono text-[10px] uppercase leading-tight" style="color: var(--dm-text-muted)">
                   {{ auth.primaryRole() }}
                 </p>
               </div>
@@ -242,35 +243,35 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               (detach)="userMenuOpen.set(false)"
             >
               <div
-                class="mt-2 w-56 overflow-hidden rounded-2xl border p-1.5 shadow-2xl"
+                class="mt-2 w-56 overflow-hidden rounded-xl border p-1.5"
                 style="background: var(--dm-surface); border-color: var(--dm-border-strong); box-shadow: var(--dm-shadow-float)"
               >
                 <a
                   [routerLink]="['/profiles', auth.user()?.username]"
                   (click)="userMenuOpen.set(false)"
-                  class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:opacity-85"
+                  class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:opacity-80"
                   style="color: var(--dm-text)"
                 >
-                  <dm-icon name="user" [size]="16" />
+                  <dm-icon name="user" [size]="15" />
                   <span>My Profile</span>
                 </a>
                 <a
                   routerLink="/tickets"
                   (click)="userMenuOpen.set(false)"
-                  class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:opacity-85"
+                  class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:opacity-80"
                   style="color: var(--dm-text)"
                 >
-                  <dm-icon name="ticket" [size]="16" />
+                  <dm-icon name="ticket" [size]="15" />
                   <span>Ticket Wallet</span>
                 </a>
                 @if (auth.isOrganizer()) {
                   <a
                     routerLink="/create-activity"
                     (click)="userMenuOpen.set(false)"
-                    class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:opacity-85"
+                    class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:opacity-80"
                     style="color: var(--dm-text)"
                   >
-                    <dm-icon name="plus" [size]="16" />
+                    <dm-icon name="plus" [size]="15" />
                     <span>Host Meetup</span>
                   </a>
                 }
@@ -278,10 +279,10 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                   <a
                     routerLink="/admin"
                     (click)="userMenuOpen.set(false)"
-                    class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:opacity-85"
+                    class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition hover:opacity-80"
                     style="color: var(--dm-text)"
                   >
-                    <dm-icon name="shield" [size]="16" />
+                    <dm-icon name="shield" [size]="15" />
                     <span>Admin Center</span>
                   </a>
                 }
@@ -289,10 +290,10 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 <button
                   type="button"
                   (click)="logout()"
-                  class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition"
+                  class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition"
                   style="color: var(--dm-accent)"
                 >
-                  <dm-icon name="logout" [size]="16" />
+                  <dm-icon name="logout" [size]="15" />
                   <span>Sign Out</span>
                 </button>
               </div>
@@ -300,14 +301,14 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
           } @else {
             <a
               routerLink="/login"
-              class="rounded-xl px-3.5 py-2 text-sm font-semibold transition"
-              style="color: var(--dm-text)"
+              class="rounded-lg px-3 py-2 text-[13px] font-medium transition hover:opacity-80"
+              style="color: var(--dm-text-secondary)"
             >
               Sign In
             </a>
             <a
               routerLink="/register"
-              class="dm-btn-primary rounded-xl px-4 py-2 text-sm"
+              class="dm-btn-ink rounded-lg px-4 py-2 text-[13px]"
             >
               Get Started
             </a>
@@ -318,10 +319,10 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
             type="button"
             (click)="mobileOpen.set(!mobileOpen())"
             aria-label="Toggle mobile menu"
-            class="flex h-9 w-9 items-center justify-center rounded-xl border md:hidden"
-            style="background: var(--dm-surface-2); border-color: var(--dm-border); color: var(--dm-text)"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border md:hidden"
+            style="background: transparent; border-color: var(--dm-border); color: var(--dm-text)"
           >
-            <dm-icon [name]="mobileOpen() ? 'x' : 'menu'" [size]="18" />
+            <dm-icon [name]="mobileOpen() ? 'x' : 'menu'" [size]="17" />
           </button>
         </div>
       </div>
@@ -336,7 +337,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
             <a
               routerLink="/activities"
               (click)="mobileOpen.set(false)"
-              class="rounded-xl px-3 py-2.5 text-sm font-semibold"
+              class="rounded-lg px-3 py-2.5 text-sm font-medium"
               style="color: var(--dm-text)"
             >
               Discover Meetups
@@ -345,7 +346,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/tickets"
                 (click)="mobileOpen.set(false)"
-                class="rounded-xl px-3 py-2.5 text-sm font-semibold"
+                class="rounded-lg px-3 py-2.5 text-sm font-medium"
                 style="color: var(--dm-text)"
               >
                 My Tickets
@@ -355,7 +356,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/create-activity"
                 (click)="mobileOpen.set(false)"
-                class="rounded-xl px-3 py-2.5 text-sm font-semibold"
+                class="rounded-lg px-3 py-2.5 text-sm font-medium"
                 style="color: var(--dm-text)"
               >
                 Host Event
@@ -365,7 +366,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
               <a
                 routerLink="/admin"
                 (click)="mobileOpen.set(false)"
-                class="rounded-xl px-3 py-2.5 text-sm font-semibold"
+                class="rounded-lg px-3 py-2.5 text-sm font-medium"
                 style="color: var(--dm-text)"
               >
                 Admin Command Center
@@ -375,12 +376,6 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
         </nav>
       }
     </header>
-  `,
-  styles: `
-    .dm-nav-active {
-      background: var(--dm-primary-soft);
-      color: var(--dm-primary) !important;
-    }
   `,
 })
 export class NavbarComponent {

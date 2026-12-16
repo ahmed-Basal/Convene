@@ -123,7 +123,7 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
     if (items.length === 0) {
       L.circleMarker([lat, lng], {
         radius: 9,
-        fillColor: '#6366F1',
+        fillColor: '#E8542A',
         color: '#FFFFFF',
         weight: 2.5,
         fillOpacity: 0.95,
@@ -139,7 +139,7 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
       const isPaid = (act.price ?? 0) > 0;
       const marker = L.circleMarker([act.latitude, act.longitude], {
         radius: 9,
-        fillColor: act.isCancelled ? '#F43F5E' : isPaid ? '#F59E0B' : '#6366F1',
+        fillColor: act.isCancelled ? '#E04F44' : isPaid ? '#DCA03A' : '#E8542A',
         color: '#FFFFFF',
         weight: 2.5,
         fillOpacity: 0.95,
@@ -150,7 +150,7 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
       container.style.minWidth = '210px';
 
       const meta = document.createElement('div');
-      meta.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;color:#6366F1;margin-bottom:4px;';
+      meta.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;color:#E8542A;margin-bottom:4px;';
       meta.textContent = `${act.category} · ${formatActivityPrice(act.price, act.currency)}`;
 
       const title = document.createElement('div');
@@ -164,7 +164,7 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset['openId'] = act.id;
-      btn.style.cssText = 'width:100%;padding:7px 10px;border-radius:8px;border:none;background:#6366F1;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;';
+      btn.style.cssText = 'width:100%;padding:7px 10px;border-radius:8px;border:none;background:#E8542A;color:#FFFFFF;font-weight:600;font-size:12px;cursor:pointer;';
       btn.textContent = 'Open Event Details →';
       btn.addEventListener('click', () => {
         this.router.navigate(['/activities', act.id]);

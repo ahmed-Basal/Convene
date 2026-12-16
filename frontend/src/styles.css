@@ -1,86 +1,98 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --dm-bg: #090b11;
-  --dm-bg-subtle: #0e111a;
-  --dm-surface: #121622;
-  --dm-surface-2: #191f30;
-  --dm-surface-3: #222a40;
-  --dm-border: rgba(255, 255, 255, 0.085);
-  --dm-border-strong: rgba(255, 255, 255, 0.16);
-  --dm-text: #f4f6fb;
-  --dm-text-secondary: #9fa8bd;
-  --dm-text-muted: #6e7891;
+  --dm-bg: #0c0c0b;
+  --dm-bg-subtle: #111110;
+  --dm-surface: #151513;
+  --dm-surface-2: #1d1c1a;
+  --dm-surface-3: #272623;
+  --dm-border: rgba(244, 240, 232, 0.09);
+  --dm-border-strong: rgba(244, 240, 232, 0.18);
+  --dm-text: #f4f1ea;
+  --dm-text-secondary: #a8a296;
+  --dm-text-muted: #767166;
 
-  --dm-primary: #6366f1;
-  --dm-primary-hover: #4f46e5;
+  /* International Vermilion — surgical editorial signal */
+  --dm-primary: #e8542a;
+  --dm-primary-hover: #d4451c;
   --dm-primary-ink: #ffffff;
-  --dm-primary-soft: rgba(99, 102, 241, 0.15);
-  --dm-primary-border: rgba(99, 102, 241, 0.36);
+  --dm-primary-soft: rgba(232, 84, 42, 0.13);
+  --dm-primary-border: rgba(232, 84, 42, 0.34);
 
-  --dm-accent: #f43f5e;
-  --dm-accent-hover: #e11d48;
-  --dm-accent-soft: rgba(244, 63, 94, 0.15);
-  --dm-accent-border: rgba(244, 63, 94, 0.34);
+  /* High-contrast Architectural Ink Button */
+  --dm-ink-btn-bg: #f4f1ea;
+  --dm-ink-btn-hover: #e5e0d4;
+  --dm-ink-btn-text: #0c0c0b;
 
-  --dm-amber: #f59e0b;
-  --dm-amber-soft: rgba(245, 158, 11, 0.15);
-  --dm-amber-border: rgba(245, 158, 11, 0.34);
+  /* Status accents — calm, purposeful, never clashing neon */
+  --dm-accent: #e04f44;
+  --dm-accent-hover: #c53b31;
+  --dm-accent-soft: rgba(224, 79, 68, 0.13);
+  --dm-accent-border: rgba(224, 79, 68, 0.34);
 
-  --dm-indigo: #38bdf8;
-  --dm-indigo-soft: rgba(56, 189, 248, 0.14);
-  --dm-indigo-border: rgba(56, 189, 248, 0.32);
+  --dm-amber: #dca03a;
+  --dm-amber-soft: rgba(220, 160, 58, 0.13);
+  --dm-amber-border: rgba(220, 160, 58, 0.32);
 
-  --dm-shadow-card: 0 18px 42px -16px rgba(0, 0, 0, 0.62), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-  --dm-shadow-float: 0 24px 56px -12px rgba(0, 0, 0, 0.76);
-  --dm-nav-bg: rgba(9, 11, 17, 0.86);
-  --dm-grid-line: rgba(255, 255, 255, 0.032);
+  --dm-indigo: #49b385;
+  --dm-indigo-soft: rgba(73, 179, 133, 0.12);
+  --dm-indigo-border: rgba(73, 179, 133, 0.3);
+
+  --dm-shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+  --dm-shadow-float: 0 24px 56px -14px rgba(0, 0, 0, 0.8);
+  --dm-nav-bg: rgba(12, 12, 11, 0.88);
+  --dm-grid-line: rgba(244, 240, 232, 0.04);
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --dm-bg: #f8fafc;
-  --dm-bg-subtle: #f1f5f9;
+  --dm-bg: #f6f4ee;
+  --dm-bg-subtle: #edeae1;
   --dm-surface: #ffffff;
-  --dm-surface-2: #f1f5f9;
-  --dm-surface-3: #e2e8f0;
-  --dm-border: rgba(15, 23, 42, 0.09);
-  --dm-border-strong: rgba(15, 23, 42, 0.19);
-  --dm-text: #0f172a;
-  --dm-text-secondary: #475569;
-  --dm-text-muted: #64748b;
+  --dm-surface-2: #f2efe7;
+  --dm-surface-3: #e6e2d7;
+  --dm-border: rgba(20, 19, 17, 0.1);
+  --dm-border-strong: rgba(20, 19, 17, 0.22);
+  --dm-text: #141311;
+  --dm-text-secondary: #514d45;
+  --dm-text-muted: #767167;
 
-  --dm-primary: #4338ca;
-  --dm-primary-hover: #3730a3;
+  --dm-primary: #c9411a;
+  --dm-primary-hover: #ae3613;
   --dm-primary-ink: #ffffff;
-  --dm-primary-soft: rgba(67, 56, 202, 0.1);
-  --dm-primary-border: rgba(67, 56, 202, 0.28);
+  --dm-primary-soft: rgba(201, 65, 26, 0.09);
+  --dm-primary-border: rgba(201, 65, 26, 0.28);
 
-  --dm-accent: #e11d48;
-  --dm-accent-hover: #be123c;
-  --dm-accent-soft: rgba(225, 29, 72, 0.1);
-  --dm-accent-border: rgba(225, 29, 72, 0.28);
+  --dm-ink-btn-bg: #141311;
+  --dm-ink-btn-hover: #292723;
+  --dm-ink-btn-text: #f6f4ee;
 
-  --dm-amber: #b45309;
-  --dm-amber-soft: rgba(180, 83, 9, 0.11);
-  --dm-amber-border: rgba(180, 83, 9, 0.28);
+  --dm-accent: #c53028;
+  --dm-accent-hover: #a7241d;
+  --dm-accent-soft: rgba(197, 48, 40, 0.09);
+  --dm-accent-border: rgba(197, 48, 40, 0.26);
 
-  --dm-indigo: #0284c7;
-  --dm-indigo-soft: rgba(2, 132, 199, 0.1);
-  --dm-indigo-border: rgba(2, 132, 199, 0.26);
+  --dm-amber: #9e6b14;
+  --dm-amber-soft: rgba(158, 107, 20, 0.1);
+  --dm-amber-border: rgba(158, 107, 20, 0.26);
 
-  --dm-shadow-card: 0 14px 32px -18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.05);
-  --dm-shadow-float: 0 22px 48px -14px rgba(15, 23, 42, 0.18);
-  --dm-nav-bg: rgba(248, 250, 252, 0.88);
-  --dm-grid-line: rgba(15, 23, 42, 0.04);
+  --dm-indigo: #1f7a56;
+  --dm-indigo-soft: rgba(31, 122, 86, 0.09);
+  --dm-indigo-border: rgba(31, 122, 86, 0.26);
+
+  --dm-shadow-card: 0 1px 2px rgba(20, 19, 17, 0.04), 0 10px 26px -18px rgba(20, 19, 17, 0.14);
+  --dm-shadow-float: 0 22px 48px -16px rgba(20, 19, 17, 0.22);
+  --dm-nav-bg: rgba(246, 244, 238, 0.9);
+  --dm-grid-line: rgba(20, 19, 17, 0.045);
 }
 
 *,
@@ -112,6 +124,11 @@ h4,
   text-wrap: balance;
 }
 
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
 ::selection {
   background-color: var(--dm-primary-soft);
   color: var(--dm-text);
@@ -128,8 +145,8 @@ h4,
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -142,15 +159,19 @@ h4,
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--dm-primary);
+  background: var(--dm-text-muted);
 }
 
-/* Hero Surface */
+/* Architectural Swiss Hairline Grid Background */
 .dm-hero-grid {
-  background: linear-gradient(180deg, var(--dm-bg-subtle) 0%, var(--dm-bg) 100%);
+  background-color: var(--dm-bg);
+  background-image:
+    linear-gradient(to right, var(--dm-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--dm-grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/* Elevated Surface & Controls */
+/* Elevated Architectural Surface */
 .dm-card {
   background-color: var(--dm-surface);
   border: 1px solid var(--dm-border);
@@ -162,7 +183,7 @@ h4,
 }
 
 .dm-card-interactive:hover {
-  border-color: var(--dm-primary-border);
+  border-color: var(--dm-border-strong);
   transform: translateY(-2px);
 }
 
@@ -189,7 +210,8 @@ h4,
 .dm-btn-primary {
   background-color: var(--dm-primary);
   color: var(--dm-primary-ink);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   transition:
     background-color 150ms ease,
     transform 120ms ease,
@@ -204,8 +226,27 @@ h4,
   transform: translateY(1px);
 }
 
+.dm-btn-ink {
+  background-color: var(--dm-ink-btn-bg);
+  color: var(--dm-ink-btn-text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease,
+    opacity 150ms ease;
+}
+
+.dm-btn-ink:hover:not(:disabled) {
+  background-color: var(--dm-ink-btn-hover);
+}
+
+.dm-btn-ink:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
 .dm-btn-secondary {
-  background-color: var(--dm-surface-2);
+  background-color: transparent;
   color: var(--dm-text);
   border: 1px solid var(--dm-border-strong);
   font-weight: 600;
@@ -215,19 +256,36 @@ h4,
 }
 
 .dm-btn-secondary:hover:not(:disabled) {
-  background-color: var(--dm-surface-3);
-  border-color: var(--dm-primary-border);
+  background-color: var(--dm-surface-2);
+  border-color: var(--dm-text-muted);
 }
 
 .dm-btn-danger {
   background-color: var(--dm-accent);
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   transition: background-color 150ms ease;
 }
 
 .dm-btn-danger:hover:not(:disabled) {
   background-color: var(--dm-accent-hover);
+}
+
+/* Navbar Active Underline Indicator */
+.dm-nav-active {
+  color: var(--dm-text) !important;
+  position: relative;
+}
+
+.dm-nav-active::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -1px;
+  height: 2px;
+  background-color: var(--dm-primary);
+  border-radius: 2px;
 }
 
 /* Leaflet Theme Harmony */
@@ -241,7 +299,7 @@ h4,
   background: var(--dm-surface) !important;
   color: var(--dm-text) !important;
   border: 1px solid var(--dm-border-strong);
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   box-shadow: var(--dm-shadow-float) !important;
 }
 

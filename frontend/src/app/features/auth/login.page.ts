@@ -237,7 +237,7 @@ export class LoginPageComponent {
       email: 'admin@test.com',
       password: 'Pa$$w0rd',
       description: 'Full Admin Command Center, KPIs, Refunds, RBAC & Moderation',
-      accent: '#F43F5E',
+      accent: '#E8542A',
     },
     {
       label: 'Organizer',
@@ -245,7 +245,7 @@ export class LoginPageComponent {
       email: 'sara@test.com',
       password: 'Pa$$w0rd',
       description: 'Create & manage events, cover uploads, and QR check-in',
-      accent: '#0EA5E9',
+      accent: '#49B385',
     },
     {
       label: 'Moderator',
@@ -253,7 +253,7 @@ export class LoginPageComponent {
       email: 'moderator.demo@convene.dev',
       password: 'Pa$$w0rd',
       description: 'Community Moderator badge, Live SignalR Q&A & scoped RBAC',
-      accent: '#F59E0B',
+      accent: '#DCA03A',
     },
     {
       label: 'Attendee',
@@ -261,7 +261,7 @@ export class LoginPageComponent {
       email: 'bob@test.com',
       password: 'Pa$$w0rd',
       description: 'Discover feed, map, RSVP/waitlist, checkout & tickets',
-      accent: '#14B8A6',
+      accent: '#A8A296',
     },
   ];
 

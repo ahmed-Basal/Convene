@@ -28,8 +28,25 @@ import {
   template: `
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <!-- Top Command Bar -->
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-5" style="border-color: var(--dm-border)">
+        <div>
+          <h1 class="font-display text-2xl font-bold sm:text-3xl" style="color: var(--dm-text); letter-spacing: -0.025em">
+            Discover Global Meetups
+          </h1>
+          <p class="mt-1 text-sm" style="color: var(--dm-text-secondary)">
+            Filter by engineering track, city, pricing, or live venue map.
+          </p>
+        </div>
+        <p class="font-mono text-xs tabular-nums" style="color: var(--dm-text-muted)">
+          {{ store.visibleItems().length }} meetups shown
+          @if (store.meta(); as m) {
+            · {{ m.totalCount }} total
+          }
+        </p>
+      </div>
+
       <div
-        class="dm-card flex flex-col gap-3 rounded-2xl p-3 lg:flex-row lg:items-center"
+        class="dm-card flex flex-col gap-3 rounded-xl p-2.5 lg:flex-row lg:items-center"
       >
         <div class="relative flex-1">
           <span
@@ -74,27 +91,27 @@ import {
 
           <!-- Cards / Map Segmented Toggle -->
           <div
-            class="inline-flex rounded-xl border p-1"
+            class="inline-flex rounded-lg border p-0.5"
             style="background: var(--dm-surface-2); border-color: var(--dm-border)"
           >
             <button
               type="button"
               (click)="store.setFilter({ viewMode: 'cards' })"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
-              [style.background]="store.viewMode() === 'cards' ? 'var(--dm-primary)' : 'transparent'"
-              [style.color]="store.viewMode() === 'cards' ? 'var(--dm-primary-ink)' : 'var(--dm-text-secondary)'"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition"
+              [style.background]="store.viewMode() === 'cards' ? 'var(--dm-ink-btn-bg)' : 'transparent'"
+              [style.color]="store.viewMode() === 'cards' ? 'var(--dm-ink-btn-text)' : 'var(--dm-text-secondary)'"
             >
-              <dm-icon name="grid" [size]="14" />
+              <dm-icon name="grid" [size]="13" />
               <span>Cards</span>
             </button>
             <button
               type="button"
               (click)="store.setFilter({ viewMode: 'map' })"
-              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition"
-              [style.background]="store.viewMode() === 'map' ? 'var(--dm-primary)' : 'transparent'"
-              [style.color]="store.viewMode() === 'map' ? 'var(--dm-primary-ink)' : 'var(--dm-text-secondary)'"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition"
+              [style.background]="store.viewMode() === 'map' ? 'var(--dm-ink-btn-bg)' : 'transparent'"
+              [style.color]="store.viewMode() === 'map' ? 'var(--dm-ink-btn-text)' : 'var(--dm-text-secondary)'"
             >
-              <dm-icon name="map" [size]="14" />
+              <dm-icon name="map" [size]="13" />
               <span>Map</span>
             </button>
           </div>
@@ -108,20 +125,20 @@ import {
             <button
               type="button"
               (click)="setPricing(chip.value)"
-              class="rounded-full border px-3.5 py-1.5 text-xs font-bold transition"
+              class="rounded-md border px-3 py-1.5 text-xs font-semibold transition"
               [style.background]="
                 store.scope() !== 'saved' && store.pricing() === chip.value
-                  ? 'var(--dm-primary)'
-                  : 'var(--dm-surface)'
+                  ? 'var(--dm-ink-btn-bg)'
+                  : 'transparent'
               "
               [style.color]="
                 store.scope() !== 'saved' && store.pricing() === chip.value
-                  ? 'var(--dm-primary-ink)'
+                  ? 'var(--dm-ink-btn-text)'
                   : 'var(--dm-text-secondary)'
               "
               [style.borderColor]="
                 store.scope() !== 'saved' && store.pricing() === chip.value
-                  ? 'var(--dm-primary)'
+                  ? 'var(--dm-ink-btn-bg)'
                   : 'var(--dm-border)'
               "
             >
@@ -132,10 +149,10 @@ import {
           <button
             type="button"
             (click)="store.setFilter({ scope: store.scope() === 'saved' ? 'all' : 'saved' })"
-            class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition"
-            [style.background]="store.scope() === 'saved' ? 'var(--dm-amber)' : 'var(--dm-surface)'"
-            [style.color]="store.scope() === 'saved' ? '#0B0D12' : 'var(--dm-text-secondary)'"
-            [style.borderColor]="store.scope() === 'saved' ? 'var(--dm-amber)' : 'var(--dm-border)'"
+            class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition"
+            [style.background]="store.scope() === 'saved' ? 'var(--dm-primary)' : 'transparent'"
+            [style.color]="store.scope() === 'saved' ? 'var(--dm-primary-ink)' : 'var(--dm-text-secondary)'"
+            [style.borderColor]="store.scope() === 'saved' ? 'var(--dm-primary)' : 'var(--dm-border)'"
           >
             <dm-icon name="bookmark" [size]="13" />
             <span>Saved ({{ bookmarks.count() }})</span>
@@ -145,20 +162,13 @@ import {
             <button
               type="button"
               (click)="store.resetFilters()"
-              class="text-xs font-semibold transition hover:underline"
-              style="color: var(--dm-accent)"
+              class="text-xs font-medium transition hover:underline"
+              style="color: var(--dm-primary)"
             >
               Reset all
             </button>
           }
         </div>
-
-        <p class="font-mono text-xs font-medium tabular-nums" style="color: var(--dm-text-secondary)">
-          {{ store.visibleItems().length }} meetups shown
-          @if (store.meta(); as m) {
-            · {{ m.totalCount }} total
-          }
-        </p>
       </div>
 
       <!-- Main Grid + Right Sidebar -->

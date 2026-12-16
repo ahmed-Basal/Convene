@@ -16,6 +16,7 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { getCategoryImage } from '../../core/models/activity.helpers';
 import { UserActivity, UserProfile } from '../../core/models/domain.models';
 import { ToastService } from '../../core/services/toast.service';
+import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 type ProfileTab = 'events' | 'photos' | 'followers' | 'following';
@@ -24,30 +25,30 @@ type ActivityPredicate = 'future' | 'past' | 'hosting';
 @Component({
   selector: 'dm-profile-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, FormsModule, DatePipe, UpperCasePipe, IconComponent],
+  imports: [RouterLink, FormsModule, DatePipe, UpperCasePipe, IconComponent, AvatarComponent],
   template: `
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       @if (loading()) {
         <div class="dm-card h-64 animate-pulse rounded-3xl"></div>
       } @else if (profile(); as user) {
         <!-- Profile Header Card -->
-        <section class="dm-card overflow-hidden rounded-3xl">
+        <section class="dm-card overflow-hidden rounded-2xl">
           <div
-            class="h-28 w-full"
-            style="background: linear-gradient(120deg, var(--dm-primary-soft) 0%, var(--dm-indigo-soft) 60%, var(--dm-accent-soft) 100%)"
+            class="dm-hero-grid h-24 w-full border-b"
+            style="border-color: var(--dm-border)"
           ></div>
 
           <div class="px-6 pb-6 sm:px-8">
-            <div class="-mt-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div class="-mt-11 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div class="flex min-w-0 items-end gap-4">
-                <img
-                  [src]="user.image || '/images/user.png'"
-                  [alt]="user.displayName"
-                  class="h-20 w-20 shrink-0 rounded-2xl border-4 object-cover shadow-lg sm:h-24 sm:w-24"
+                <div
+                  class="shrink-0 rounded-2xl border-4"
                   style="border-color: var(--dm-surface)"
-                />
+                >
+                  <dm-avatar [src]="user.image" [name]="user.displayName" [size]="84" rounded="xl" />
+                </div>
                 <div class="min-w-0 flex-1 pb-1">
-                  <h1 class="font-display break-words text-xl font-extrabold sm:text-2xl" style="color: var(--dm-text)">
+                  <h1 class="font-display break-words text-xl font-bold sm:text-2xl" style="color: var(--dm-text); letter-spacing: -0.02em">
                     {{ user.displayName }}
                   </h1>
                   <p class="break-all font-mono text-xs" style="color: var(--dm-text-muted)">
@@ -126,17 +127,22 @@ type ActivityPredicate = 'future' | 'past' | 'hosting';
           </div>
         </section>
 
-        <!-- Profile Tabs -->
-        <div class="mt-6 flex flex-wrap gap-2 border-b pb-3" style="border-color: var(--dm-border)">
+        <!-- Profile Underline Tabs -->
+        <div class="mt-8 flex flex-wrap gap-6 border-b" style="border-color: var(--dm-border)">
           @for (tab of tabs; track tab.value) {
             <button
               type="button"
               (click)="switchTab(tab.value)"
-              class="rounded-xl px-4 py-2 text-xs font-bold transition"
-              [style.background]="activeTab() === tab.value ? 'var(--dm-primary)' : 'var(--dm-surface)'"
-              [style.color]="activeTab() === tab.value ? 'var(--dm-primary-ink)' : 'var(--dm-text-secondary)'"
+              class="relative pb-3 text-sm font-medium transition-colors"
+              [style.color]="activeTab() === tab.value ? 'var(--dm-text)' : 'var(--dm-text-muted)'"
             >
               {{ tab.label }}
+              @if (activeTab() === tab.value) {
+                <span
+                  class="absolute right-0 -bottom-px left-0 h-0.5 rounded-full"
+                  style="background: var(--dm-primary)"
+                ></span>
+              }
             </button>
           }
         </div>

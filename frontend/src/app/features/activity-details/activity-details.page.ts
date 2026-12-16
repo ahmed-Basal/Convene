@@ -25,6 +25,7 @@ import { CommentsHubService } from '../../core/realtime/comments-hub.service';
 import { BookmarksService } from '../../core/services/bookmarks.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LeafletMapComponent } from '../../shared/components/leaflet-map/leaflet-map.component';
+import { AvatarComponent } from '../../shared/ui/avatar/avatar.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 @Component({
@@ -38,6 +39,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
     UpperCasePipe,
     LeafletMapComponent,
     IconComponent,
+    AvatarComponent,
   ],
   template: `
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -62,26 +64,25 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
             <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
               <div class="mb-3 flex flex-wrap items-center gap-2">
                 <span
-                  class="rounded-md px-2.5 py-1 font-mono text-xs font-bold uppercase text-white"
-                  style="background: var(--dm-indigo)"
+                  class="rounded-md border border-white/20 bg-black/55 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase text-white backdrop-blur-md"
                 >
                   {{ ev.category | uppercase }}
                 </span>
                 <span
-                  class="rounded-md px-2.5 py-1 font-mono text-xs font-bold"
-                  [style.background]="isPaid() ? 'var(--dm-amber)' : 'var(--dm-primary)'"
-                  [style.color]="isPaid() ? '#0B0D12' : 'var(--dm-primary-ink)'"
+                  class="rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold"
+                  [style.background]="isPaid() ? '#F4F1EA' : 'var(--dm-primary)'"
+                  [style.color]="isPaid() ? '#141311' : '#FFFFFF'"
                 >
                   {{ priceLabel() }}
                 </span>
                 @if (ev.level) {
-                  <span class="rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+                  <span class="rounded-md bg-white/12 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur-md">
                     {{ ev.level }}
                   </span>
                 }
                 @if (ev.isCancelled) {
                   <span
-                    class="rounded-md px-2.5 py-1 text-xs font-bold uppercase text-white"
+                    class="rounded-md px-2.5 py-1 text-xs font-semibold uppercase text-white"
                     style="background: var(--dm-accent)"
                   >
                     Cancelled
@@ -89,11 +90,11 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 }
               </div>
 
-              <h1 class="font-display text-2xl font-extrabold text-white sm:text-4xl">
+              <h1 class="font-display text-2xl font-bold text-white sm:text-4xl" style="letter-spacing: -0.025em">
                 {{ ev.title }}
               </h1>
 
-              <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-white/85 sm:text-sm">
+              <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-white/80 sm:text-sm">
                 <span class="inline-flex items-center gap-1.5 font-mono tabular-nums">
                   <dm-icon name="calendar" [size]="15" />
                   {{ ev.date | date: 'EEEE, MMM dd, y · HH:mm' }}
@@ -105,7 +106,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 @if (ev.hostDisplayName) {
                   <a
                     [routerLink]="['/profiles', ev.hostUsername]"
-                    class="inline-flex items-center gap-1.5 font-semibold text-emerald-300 hover:underline"
+                    class="inline-flex items-center gap-1.5 font-semibold text-white underline-offset-4 hover:underline"
                   >
                     <dm-icon name="user" [size]="15" />
                     Hosted by {{ ev.hostDisplayName }}
@@ -185,13 +186,13 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 </div>
 
                 <span
-                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-bold"
-                  [style.background]="commentsHub.isConnected() ? 'var(--dm-primary-soft)' : 'var(--dm-surface-2)'"
-                  [style.color]="commentsHub.isConnected() ? 'var(--dm-primary)' : 'var(--dm-text-muted)'"
+                  class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold"
+                  [style.background]="commentsHub.isConnected() ? 'var(--dm-indigo-soft)' : 'var(--dm-surface-2)'"
+                  [style.color]="commentsHub.isConnected() ? 'var(--dm-indigo)' : 'var(--dm-text-muted)'"
                 >
                   <span
-                    class="h-2 w-2 rounded-full"
-                    [style.background]="commentsHub.isConnected() ? 'var(--dm-primary)' : 'var(--dm-text-muted)'"
+                    class="h-1.5 w-1.5 rounded-full"
+                    [style.background]="commentsHub.isConnected() ? 'var(--dm-indigo)' : 'var(--dm-text-muted)'"
                   ></span>
                   {{ commentsHub.isConnected() ? 'SIGNALR LIVE' : 'REST SYNC' }}
                 </span>
@@ -232,11 +233,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                     class="flex items-start gap-3 rounded-xl border p-3.5"
                     style="background: var(--dm-surface-2); border-color: var(--dm-border)"
                   >
-                    <img
-                      [src]="c.image || '/images/user.png'"
-                      [alt]="c.displayName"
-                      class="h-9 w-9 shrink-0 rounded-full object-cover"
-                    />
+                    <dm-avatar [src]="c.image" [name]="c.displayName" [size]="34" />
                     <div class="min-w-0 flex-1">
                       <div class="flex items-center justify-between gap-2">
                         <a
@@ -447,11 +444,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                       style="background: var(--dm-surface-2)"
                     >
                       <div class="flex items-center gap-2.5">
-                        <img
-                          [src]="person.image || '/images/user.png'"
-                          [alt]="person.displayName"
-                          class="h-8 w-8 rounded-full object-cover"
-                        />
+                        <dm-avatar [src]="person.image" [name]="person.displayName" [size]="32" />
                         <div>
                           <p class="text-xs font-bold" style="color: var(--dm-text)">
                             {{ person.displayName }}
