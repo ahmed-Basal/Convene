@@ -123,7 +123,7 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
     if (items.length === 0) {
       L.circleMarker([lat, lng], {
         radius: 9,
-        fillColor: '#10B981',
+        fillColor: '#6366F1',
         color: '#FFFFFF',
         weight: 2.5,
         fillOpacity: 0.95,
@@ -139,30 +139,38 @@ export class LeafletMapComponent implements AfterViewInit, OnDestroy {
       const isPaid = (act.price ?? 0) > 0;
       const marker = L.circleMarker([act.latitude, act.longitude], {
         radius: 9,
-        fillColor: act.isCancelled ? '#F25C43' : isPaid ? '#F59E0B' : '#10B981',
+        fillColor: act.isCancelled ? '#F43F5E' : isPaid ? '#F59E0B' : '#6366F1',
         color: '#FFFFFF',
         weight: 2.5,
         fillOpacity: 0.95,
       }).addTo(this.markersLayer);
 
+      // Build popup strictly via DOM nodes + textContent (zero innerHTML / CWE-79 XSS surface)
       const container = document.createElement('div');
       container.style.minWidth = '210px';
-      container.innerHTML = `
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#10B981;margin-bottom:4px;">
-          ${act.category} · ${formatActivityPrice(act.price, act.currency)}
-        </div>
-        <div style="font-weight:700;font-size:14px;line-height:1.3;margin-bottom:4px;">${this.escapeHtml(act.title)}</div>
-        <div style="font-size:12px;opacity:0.75;margin-bottom:10px;">${this.escapeHtml(act.venue)}, ${this.escapeHtml(act.city)}</div>
-        <button type="button" data-open-id="${act.id}" style="width:100%;padding:7px 10px;border-radius:8px;border:none;background:#10B981;color:#041C14;font-weight:700;font-size:12px;cursor:pointer;">
-          Open Event Details →
-        </button>
-      `;
 
-      const btn = container.querySelector('button');
-      btn?.addEventListener('click', () => {
+      const meta = document.createElement('div');
+      meta.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;color:#6366F1;margin-bottom:4px;';
+      meta.textContent = `${act.category} · ${formatActivityPrice(act.price, act.currency)}`;
+
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:700;font-size:14px;line-height:1.3;margin-bottom:4px;';
+      title.textContent = act.title;
+
+      const location = document.createElement('div');
+      location.style.cssText = 'font-size:12px;opacity:0.75;margin-bottom:10px;';
+      location.textContent = `${act.venue}, ${act.city}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset['openId'] = act.id;
+      btn.style.cssText = 'width:100%;padding:7px 10px;border-radius:8px;border:none;background:#6366F1;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;';
+      btn.textContent = 'Open Event Details →';
+      btn.addEventListener('click', () => {
         this.router.navigate(['/activities', act.id]);
       });
 
+      container.append(meta, title, location, btn);
       marker.bindPopup(container);
     }
 

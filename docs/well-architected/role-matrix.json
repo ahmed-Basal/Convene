@@ -1,0 +1,78 @@
+{
+  "name": "convene-rbac",
+  "permissions": [
+    "activities:read",
+    "activities:rsvp",
+    "activities:create",
+    "activities:edit-own",
+    "comments:read",
+    "comments:post",
+    "comments:moderate",
+    "tickets:purchase",
+    "tickets:read-own",
+    "tickets:checkin",
+    "admin:dashboard",
+    "admin:manage-roles",
+    "admin:cancel-any-event",
+    "admin:delete-any-event",
+    "admin:refund-order",
+    "admin:view-audit-logs",
+    "admin:replay-outbox"
+  ],
+  "roles": {
+    "user": {
+      "grants": [
+        "activities:read",
+        "activities:rsvp",
+        "comments:read",
+        "comments:post",
+        "tickets:purchase",
+        "tickets:read-own"
+      ]
+    },
+    "moderator": {
+      "inherits": ["user"],
+      "grants": ["comments:moderate"]
+    },
+    "organizer": {
+      "inherits": ["user"],
+      "grants": ["activities:create", "activities:edit-own", "tickets:checkin"]
+    },
+    "admin": {
+      "inherits": ["organizer", "moderator"],
+      "grants": [
+        "admin:dashboard",
+        "admin:manage-roles",
+        "admin:cancel-any-event",
+        "admin:delete-any-event",
+        "admin:refund-order",
+        "admin:view-audit-logs",
+        "admin:replay-outbox"
+      ]
+    }
+  },
+  "users": {
+    "bob": ["user"],
+    "demo_moderator": ["moderator"],
+    "sara": ["organizer"],
+    "admin": ["admin"]
+  },
+  "cases": [
+    { "role": "user", "permission": "activities:rsvp", "expect": "allow" },
+    { "role": "user", "permission": "activities:create", "expect": "deny" },
+    { "role": "user", "permission": "admin:dashboard", "expect": "deny" },
+    { "role": "moderator", "permission": "comments:moderate", "expect": "allow" },
+    { "role": "moderator", "permission": "activities:create", "expect": "deny" },
+    { "role": "moderator", "permission": "admin:dashboard", "expect": "deny" },
+    { "role": "organizer", "permission": "activities:create", "expect": "allow" },
+    { "role": "organizer", "permission": "tickets:checkin", "expect": "allow" },
+    { "role": "organizer", "permission": "admin:manage-roles", "expect": "deny" },
+    { "role": "admin", "permission": "admin:manage-roles", "expect": "allow" },
+    { "role": "admin", "permission": "admin:refund-order", "expect": "allow" },
+    { "role": "admin", "permission": "admin:replay-outbox", "expect": "allow" },
+    { "user": "bob", "permission": "tickets:purchase", "expect": "allow" },
+    { "user": "demo_moderator", "permission": "admin:refund-order", "expect": "deny" },
+    { "user": "sara", "permission": "activities:create", "expect": "allow" },
+    { "user": "admin", "permission": "admin:view-audit-logs", "expect": "allow" }
+  ]
+}

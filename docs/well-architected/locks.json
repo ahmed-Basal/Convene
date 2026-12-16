@@ -1,0 +1,34 @@
+{
+  "paths": [
+    {
+      "name": "update-attendance",
+      "where": "backend/src/Convene.API/Features/Activities/Commands/UpdateAttendance.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    },
+    {
+      "name": "edit-activity",
+      "where": "backend/src/Convene.API/Features/Activities/Commands/EditActivity.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    },
+    {
+      "name": "create-checkout",
+      "where": "backend/src/Convene.API/Features/Payments/Commands/CreateCheckout.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    },
+    {
+      "name": "sandbox-complete-order",
+      "where": "backend/src/Convene.API/Features/Payments/Commands/SandboxCompleteOrder.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    },
+    {
+      "name": "refund-order",
+      "where": "backend/src/Convene.API/Features/Payments/Commands/RefundOrder.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    },
+    {
+      "name": "process-stripe-webhook",
+      "where": "backend/src/Convene.API/Features/Payments/Commands/ProcessStripeWebhook.cs",
+      "steps": ["activity_lock", "release activity_lock"]
+    }
+  ]
+}

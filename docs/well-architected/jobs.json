@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "name": "expire-stale-pending-orders",
+      "schedule": "*/15 * * * *",
+      "max_runtime": "2m",
+      "concurrency_policy": "Forbid",
+      "idempotent": true
+    },
+    {
+      "name": "send-upcoming-activity-reminders",
+      "schedule": "0 * * * *",
+      "max_runtime": "5m",
+      "concurrency_policy": "Forbid",
+      "idempotent": true
+    }
+  ]
+}

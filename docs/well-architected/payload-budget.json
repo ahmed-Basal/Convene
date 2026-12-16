@@ -1,0 +1,71 @@
+{
+  "page": "/activities",
+  "budgets": {
+    "headers_bytes": 3200,
+    "body_bytes": 450000,
+    "requests": 15,
+    "total_bytes": 200000
+  },
+  "routes": [
+    {
+      "name": "index.html",
+      "method": "GET",
+      "headers_bytes": 520,
+      "body_bytes": 1200,
+      "compressed_body_bytes": 620,
+      "requests": 1,
+      "compression": "gzip",
+      "content_type": "text/html",
+      "cache": "private",
+      "static": true
+    },
+    {
+      "name": "initial-js-chunks",
+      "method": "GET",
+      "headers_bytes": 480,
+      "body_bytes": 409470,
+      "compressed_body_bytes": 110970,
+      "requests": 1,
+      "compression": "brotli",
+      "content_type": "application/javascript",
+      "cache": "public",
+      "static": true
+    },
+    {
+      "name": "styles.css",
+      "method": "GET",
+      "headers_bytes": 420,
+      "body_bytes": 50520,
+      "compressed_body_bytes": 8920,
+      "requests": 1,
+      "compression": "brotli",
+      "content_type": "text/css",
+      "cache": "public",
+      "static": true
+    },
+    {
+      "name": "activities-lazy-chunk",
+      "method": "GET",
+      "headers_bytes": 420,
+      "body_bytes": 19140,
+      "compressed_body_bytes": 4960,
+      "requests": 1,
+      "compression": "brotli",
+      "content_type": "application/javascript",
+      "cache": "public",
+      "static": true
+    },
+    {
+      "name": "api-activities-list",
+      "method": "GET",
+      "headers_bytes": 560,
+      "body_bytes": 14500,
+      "compressed_body_bytes": 3400,
+      "requests": 1,
+      "compression": "brotli",
+      "content_type": "application/json",
+      "cache": "none",
+      "static": false
+    }
+  ]
+}
