@@ -248,11 +248,11 @@ export class LoginPageComponent {
       accent: '#0EA5E9',
     },
     {
-      label: 'Host',
-      username: 'omar',
-      email: 'omar@test.com',
+      label: 'Moderator',
+      username: 'demo_moderator',
+      email: 'moderator.demo@convene.dev',
       password: 'Pa$$w0rd',
-      description: 'Organizer host access with event management & Q&A',
+      description: 'Community Moderator badge, Live SignalR Q&A & scoped RBAC',
       accent: '#F59E0B',
     },
     {

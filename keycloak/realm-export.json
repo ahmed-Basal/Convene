@@ -183,8 +183,8 @@
       "username": "bob",
       "enabled": true,
       "email": "bob@test.com",
-      "firstName": "Bob",
-      "lastName": "Smith",
+      "firstName": "Liam",
+      "lastName": "Carter",
       "emailVerified": true,
       "credentials": [
         {
@@ -194,6 +194,26 @@
         }
       ],
       "realmRoles": [
+        "User"
+      ]
+    },
+    {
+      "id": "55555555-5555-5555-5555-555555555555",
+      "username": "demo_moderator",
+      "enabled": true,
+      "email": "moderator.demo@convene.dev",
+      "firstName": "Claire",
+      "lastName": "Moderator",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Pa$$w0rd",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "Moderator",
         "User"
       ]
     }

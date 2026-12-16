@@ -41,6 +41,27 @@
 
 Engineered from the ground up as a **Zero-Layer Feature-First Vertical Slice `.NET 11` API** paired with a **Zoneless Angular 21 Standalone Signals SPA**, Convene runs either as a **complete 10-service Docker Compose stack** (PostgreSQL 17, Redis 7, Keycloak 26.1, Seq, Jaeger, OpenTelemetry Collector, Prometheus, Grafana) or as a **lightweight cloud deployment** (Vercel Angular SPA + Render/Azure `.NET 11` API + PostgreSQL/Azure SQL).
 
+### Standout Features (Built for Production Scale)
+
+- **1-Click Instant Role Login (Full 4-Role RBAC):** Explore every permission boundary in seconds from `/login` — **Admin**, **Organizer**, **Moderator**, and **Attendee** (plus unauthenticated **Guest**) — backed by Keycloak 26.1 OIDC PKCE + Built-in Demo JWT fallback and DB-cached `IUserRoleCache`.
+- **Zero-Overbooking Seat Engine:** Transaction-scoped `activity:{id}` advisory locks (`pg_advisory_xact_lock` / `sp_getapplock`), `xmin`/`RowVersion` optimistic concurrency, 30-minute pending checkout holds, idempotent Stripe & Sandbox fulfillment (`CONVENE-*`), automatic FIFO waitlist promotion, and auto-refund on late webhooks.
+- **Transactional Outbox + Dead-Letter Queue:** Atomic side-effect staging inside the DB transaction (`FOR UPDATE SKIP LOCKED` / `UPDLOCK, READPAST`), exponential backoff retries, and live Admin DLQ inspection & replay.
+- **Zero-JWT Real-Time (SignalR + SSE):** 30-second single-use opaque tickets (Redis + DataProtection fallback) powering live session Q&A (`/comments`) and live notification feeds (`/api/notifications/stream`) without ever leaking JWTs in query strings.
+- **Zoneless Angular 21 Signals SPA:** Standalone feature slices, `httpResource`, NgRx SignalStore, Angular CDK Overlays/A11y, Dual Light/Dark Signal Theme, OpenAPI-generated TypeScript types, and interactive Leaflet maps across global tech hubs.
+- **Full-Stack Observability & Resilience:** OpenTelemetry traces & custom `ConveneMetrics`, Seq, Jaeger, Prometheus, Grafana, Hangfire recurring jobs, Polly v8 circuit breakers, and atomic Redis Lua sliding-window rate limiting.
+
+### 1-Click Quick Role Login Accounts (RBAC)
+
+Sign in with one click on **`/login`** (password for all seeded accounts: `Pa$$w0rd`):
+
+| Role | Username | Email | Password | Permissions & Flows |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `admin@test.com` | `Pa$$w0rd` | Admin Command Center, KPIs, RBAC Role Manager, Refunds, Event Cancel/Delete, Audit Logs, Outbox DLQ Replay |
+| **Organizer** | `sara` | `sara@test.com` | `Pa$$w0rd` | Organizer Studio, Create/Edit Global Meetups (6 Hub Presets), Cover Uploads, Capacity Guards, Venue QR Check-In |
+| **Moderator** | `demo_moderator` | `moderator.demo@convene.dev` | `Pa$$w0rd` | Community Moderator badge, Live SignalR Q&A threads, RSVP & Ticket Wallet (strictly gated from Admin & Organizer Studio) |
+| **Attendee** | `bob` | `bob@test.com` | `Pa$$w0rd` | Global Discover Feed, Interactive Map, Free RSVP / FIFO Waitlist, Paid Sandbox/Stripe Checkout & `CONVENE-*` Ticket Wallet |
+| **Guest** | *(no login)* | — | — | Browse Landing Page, Global Feed, Interactive Map & Event Details (protected routes cleanly gated) |
+
 ---
 
 ## Tech Stack
@@ -234,7 +255,7 @@ docker compose up --build
 | :--- | :--- | :--- | :--- | :--- |
 | **Admin** | `admin` | `admin@test.com` | `Pa$$w0rd` | Full Admin Command Center, KPIs, RBAC, Refunds, Event Moderation, Outbox DLQ Replay |
 | **Organizer** | `sara` | `sara@test.com` | `Pa$$w0rd` | Organizer Studio, Create/Edit Meetups, Cover Uploads, QR Check-In |
-| **Host** | `omar` | `omar@test.com` | `Pa$$w0rd` | Host Event Management, Live SignalR Q&A, Attendee Roster |
+| **Moderator** | `demo_moderator` | `moderator.demo@convene.dev` | `Pa$$w0rd` | Community Moderator workspace, Live SignalR Q&A, Attendee RSVP & Ticket Wallet |
 | **Attendee** | `bob` | `bob@test.com` | `Pa$$w0rd` | Discover Feed, Global Map, RSVP/FIFO Waitlist, Sandbox Checkout & Ticket Wallet |
 
 ---
