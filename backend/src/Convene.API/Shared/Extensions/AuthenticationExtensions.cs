@@ -29,8 +29,11 @@ public static class AuthenticationExtensions
             : string.Equals(rawAudience, "none", StringComparison.OrdinalIgnoreCase)
                 ? string.Empty
                 : rawAudience;
-        var defaultRequireHttps = !(env.IsDevelopment() || env.IsEnvironment("Docker") || env.IsEnvironment("Testing"));
-        var keycloakRequireHttps = keycloakSection.GetValue<bool?>("RequireHttpsMetadata") ?? defaultRequireHttps;
+        var isLocalDev = env.IsDevelopment() || env.IsEnvironment("Docker") || env.IsEnvironment("Testing");
+        var defaultRequireHttps = !isLocalDev;
+        var keycloakRequireHttps = isLocalDev && keycloakAuthority.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            ? false
+            : keycloakSection.GetValue<bool?>("RequireHttpsMetadata") ?? defaultRequireHttps;
         var keycloakValidIssuer = keycloakSection.GetValue<string>("ValidIssuer") ?? keycloakAuthority;
 
         var demoAuth = configuration.GetSection(DemoAuthOptions.SectionName).Get<DemoAuthOptions>() ?? new DemoAuthOptions();
@@ -96,15 +99,15 @@ public static class AuthenticationExtensions
                 opt.ForwardDefaultSelector = context =>
                 {
                     var rawToken = ExtractRawTokenForSchemeRouting(context);
-                    if (!string.IsNullOrWhiteSpace(rawToken))
+                    if (string.IsNullOrWhiteSpace(rawToken))
+                        return DemoJwtScheme;
+
+                    var handler = new JsonWebTokenHandler();
+                    if (handler.CanReadToken(rawToken))
                     {
-                        var handler = new JsonWebTokenHandler();
-                        if (handler.CanReadToken(rawToken))
-                        {
-                            var jwt = handler.ReadJsonWebToken(rawToken);
-                            if (string.Equals(jwt.Issuer, demoAuth.Issuer, StringComparison.Ordinal))
-                                return DemoJwtScheme;
-                        }
+                        var jwt = handler.ReadJsonWebToken(rawToken);
+                        if (string.Equals(jwt.Issuer, demoAuth.Issuer, StringComparison.Ordinal))
+                            return DemoJwtScheme;
                     }
 
                     return KeycloakScheme;
@@ -117,15 +120,17 @@ public static class AuthenticationExtensions
 
     private static string? ExtractRawTokenForSchemeRouting(HttpContext context)
     {
+        string? tokenOrTicket = null;
         var authHeader = context.Request.Headers.Authorization.ToString();
         if (authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-            return authHeader["Bearer ".Length..].Trim();
-
-        if (!context.Request.Path.StartsWithSegments("/comments"))
-            return null;
-
-        var tokenOrTicket = context.Request.Query["access_token"].FirstOrDefault()
-            ?? context.Request.Query["ticket"].FirstOrDefault();
+        {
+            tokenOrTicket = authHeader["Bearer ".Length..].Trim();
+        }
+        else if (context.Request.Path.StartsWithSegments("/comments"))
+        {
+            tokenOrTicket = context.Request.Query["access_token"].FirstOrDefault()
+                ?? context.Request.Query["ticket"].FirstOrDefault();
+        }
 
         if (string.IsNullOrWhiteSpace(tokenOrTicket))
             return null;

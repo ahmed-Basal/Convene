@@ -10,7 +10,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (err instanceof HttpErrorResponse) {
         const isSilentProbe =
-          req.url.includes('/account') || req.url.includes('/notifications/ticket');
+          req.url.includes('/account') ||
+          req.url.includes('/notifications/ticket') ||
+          req.url.includes('/protocol/openid-connect/token');
 
         if (!isSilentProbe && err.status >= 500) {
           toast.error('Server error — please verify the .NET API is running and try again.');

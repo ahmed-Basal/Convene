@@ -69,7 +69,11 @@ desktop.ini
 mobile/.expo/
 mobile/android/
 mobile/ios/
-mobile/coverage/
+mobile/## Test & Playwright artifacts
+TestResults/
+test-results/
+playwright-report/
+coverage/
 mobile/.env
 mobile/.env.*
 !mobile/.env.example

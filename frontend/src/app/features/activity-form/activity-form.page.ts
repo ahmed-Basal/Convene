@@ -204,7 +204,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
                 <input
                   type="text"
                   formControlName="venue"
-                  placeholder="The Greek Campus, Hall B"
+                  placeholder="Shoreditch Exchange, Hall B"
                   class="dm-input w-full rounded-xl px-4 py-2.5 text-sm"
                 />
               </label>
@@ -303,7 +303,7 @@ export class ActivityFormPageComponent implements OnInit {
     level: ['All Levels'],
     date: [this.defaultFutureDate(), Validators.required],
     city: ['London', Validators.required],
-    venue: ['The Greek Campus, Downtown', Validators.required],
+    venue: ['Shoreditch Exchange, EC2A', Validators.required],
     latitude: [51.5255],
     longitude: [-0.0777],
     price: [0],

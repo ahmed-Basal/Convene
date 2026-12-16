@@ -20,12 +20,17 @@
 
 <p align="center">
   <a href="#what-is-convene">Overview</a> •
+  <a href="#visual-tour">Visual Tour</a> •
   <a href="#product-capabilities">Capabilities</a> •
   <a href="#engineering-challenges--how-they-were-solved">Engineering Challenges</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#observability--operations">Observability</a> •
   <a href="#testing--quality-gates">Testing</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshots/home.png" alt="Convene landing page with flagship meetup pass and live countdown" width="900" />
 </p>
 
 ---
@@ -48,6 +53,56 @@ Engineered from the ground up as a **Zero-Layer Feature-First Vertical Slice `.N
 | **Payments & Email** | **Stripe Checkout & Signed Webhooks** + Built-in **Sandbox Demo Checkout** (`CONVENE-*` passes), **Brevo Transactional Email API** + SMTP fallback |
 | **Data & Caching** | **PostgreSQL 17** (`tsvector` + GIN Full-Text Search, `pg_advisory_xact_lock`, `xmin`), **Azure SQL Server** (`sp_getapplock`, `RowVersion`), **Redis 7** (Sliding-Window Lua Rate Limiting, OutputCache, SignalR Backplane, SSE Pub/Sub) |
 | **Observability & DevOps** | **OpenTelemetry**, **Serilog + Seq**, **Jaeger**, **Prometheus**, **Grafana**, **Docker Compose** (Dev & Prod overrides), **Azure Bicep IaC**, **GitHub Actions CI/CD** |
+
+---
+
+## Visual Tour
+
+### Global Discovery Feed & Filters (Dark & Light Themes)
+
+<p align="center">
+  <img src="docs/assets/screenshots/activities.png" alt="Convene global discovery feed with London, Tokyo, San Francisco, and New York meetups" width="900" />
+</p>
+
+<details>
+<summary><strong>▸ Preview Light Theme, Event Details, Live SignalR Q&amp;A, Ticket Wallet, Organizer Studio, Admin Center &amp; Profiles</strong></summary>
+
+#### Light Theme (Dual-Lighting Signal ThemeService)
+<p align="center">
+  <img src="docs/assets/screenshots/home-light.png" alt="Convene landing page in Porcelain Light theme" width="880" />
+</p>
+
+#### Event Details & Admission Roster
+<p align="center">
+  <img src="docs/assets/screenshots/activity-details.png" alt="Convene event details page with capacity bar and admission controls" width="880" />
+</p>
+
+#### Live SignalR Q&amp;A Discussion Thread
+<p align="center">
+  <img src="docs/assets/screenshots/live-qa.png" alt="Convene live SignalR Q&A thread connected with SIGNALR LIVE status" width="880" />
+</p>
+
+#### Ticket Wallet &amp; Verified Check-In Passes (`CONVENE-*`)
+<p align="center">
+  <img src="docs/assets/screenshots/tickets.png" alt="Convene ticket wallet with verified CONVENE check-in pass codes" width="880" />
+</p>
+
+#### Organizer Studio (Global Venue Presets &amp; Multi-Currency Ticketing)
+<p align="center">
+  <img src="docs/assets/screenshots/create-activity.png" alt="Convene organizer studio to publish global meetups" width="880" />
+</p>
+
+#### Admin Command Center (Executive KPIs, Track Performance, Moderation &amp; RBAC)
+<p align="center">
+  <img src="docs/assets/screenshots/admin.png" alt="Convene admin command center with KPIs, revenue, and event moderation" width="880" />
+</p>
+
+#### Developer Profile &amp; Hosted/Attending Activity
+<p align="center">
+  <img src="docs/assets/screenshots/profile.png" alt="Convene developer profile page" width="880" />
+</p>
+
+</details>
 
 ---
 
@@ -216,15 +271,16 @@ dotnet test backend/tests/Core.Tests/Core.Tests.csproj
 # 2. Backend PostgreSQL 17 Testcontainers & endpoint integration tests (requires Docker)
 dotnet test backend/tests/Integration.Tests/Integration.Tests.csproj
 
-# 3. Frontend Angular 21 Vitest unit tests & production bundle build
+# 3. Frontend Angular 21 Vitest unit tests, Playwright E2E suite & production bundle build
 cd frontend
 npm test -- --watch=false
+npm run test:e2e
 npm run build
 ```
 
 - **Backend `Core.Tests`:** 127 passing tests covering domain invariants, advisory locking, idempotent checkout/refunds, transactional outbox retries, cursor pagination, Polly v8 resilience, Redis Lua rate limiting, Azure cloud integration, and `ArchitectureFitnessTests`.
 - **Backend `Integration.Tests`:** Real PostgreSQL 17 Testcontainers migration verification, GIN full-text search, and vertical-slice endpoint tests.
-- **Frontend (`Vitest` + `Angular 21`):** Component/service unit tests and strict TypeScript production bundle compilation (`dist/convene-web/browser`).
+- **Frontend (`Vitest` + `Playwright E2E` + `Angular 21`):** Unit tests, full 7-flow Playwright E2E suite (`frontend/e2e/convene.spec.ts` verifying Guest, Attendee, Organizer, Admin RBAC, live SignalR Q&A, Ticket Wallet, and zero API errors), and strict TypeScript production bundle compilation (`dist/convene-web/browser`).
 - **Docker Verification:** Validates `docker-compose.yml` & `docker-compose.prod.yml` and builds both `convene-api` and `convene-ui` container images in CI.
 
 ---

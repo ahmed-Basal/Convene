@@ -214,17 +214,31 @@ export const AuthStore = signalStore(
               .set('password', password)
               .set('scope', 'openid profile email');
 
-            tokens = await firstValueFrom(
-              http.post<TokenEnvelope>(
-                `${environment.keycloakIssuer}/protocol/openid-connect/token`,
-                body.toString(),
-                {
-                  headers: new HttpHeaders({
-                    'Content-Type': 'application/x-www-form-urlencoded',
+            try {
+              tokens = await firstValueFrom(
+                http.post<TokenEnvelope>(
+                  `${environment.keycloakIssuer}/protocol/openid-connect/token`,
+                  body.toString(),
+                  {
+                    headers: new HttpHeaders({
+                      'Content-Type': 'application/x-www-form-urlencoded',
+                    }),
+                  },
+                ),
+              );
+            } catch (kcErr: unknown) {
+              const status = (kcErr as { status?: number })?.status ?? 0;
+              if (status === 0 || status === 500 || status === 502 || status === 503 || status === 504) {
+                tokens = await firstValueFrom(
+                  http.post<TokenEnvelope>(`${environment.apiUrl}/auth/demo-token`, {
+                    emailOrUsername: emailOrUsername.trim(),
+                    password,
                   }),
-                },
-              ),
-            );
+                );
+              } else {
+                throw kcErr;
+              }
+            }
           }
 
           const expiresAt = Date.now() + (tokens.expires_in ?? 300) * 1000;
